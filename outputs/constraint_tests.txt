@@ -1,0 +1,29 @@
+[PASS] foreign key: tenant that does not exist
+   rejected: UNIQUE constraint failed: tenancy.plot_id, tenancy.season_id
+[PASS] primary key: second tenant for the same plot and season
+   rejected: UNIQUE constraint failed: tenancy.plot_id, tenancy.season_id
+[PASS] trigger: same person owns the same plot in overlapping periods
+   rejected: co-owner shares on one plot would exceed 100%
+[PASS] trigger: co-owner shares on one plot exceed 100%
+   rejected: co-owner shares on one plot would exceed 100%
+[PASS] trigger: tenancy for a plot that does not exist in that season (A1 was closed in 2024)
+   rejected: plot does not exist in this season
+[PASS] trigger: crop plan for a plot that does not exist yet (AC in Winter 2025-26)
+   rejected: plot does not exist in this season
+[PASS] check: impossible date 30 February
+   rejected: CHECK constraint failed: registered_on = date(registered_on)
+[PASS] check: plot area must be positive
+   rejected: CHECK constraint failed: area_m2 > 0
+[PASS] check: a plot cannot be its own parent
+   rejected: CHECK constraint failed: parent_plot_id <> child_plot_id
+[PASS] check: soil pH outside 0-14
+   rejected: CHECK constraint failed: ph BETWEEN 0 AND 14
+[PASS] check: harvest before sowing
+   rejected: CHECK constraint failed: harvested_on IS NULL OR harvested_on >= sown_on
+[PASS] primary key: a canal gives two plots the same day in the same week
+   rejected: UNIQUE constraint failed: irrigation_turn.canal_id, irrigation_turn.iso_year, irrigation_turn.iso_week, irrigation_turn.turn_day
+[PASS] check: season ends before it starts
+   rejected: CHECK constraint failed: end_date > start_date
+[PASS] unique: two plots with the same code
+   rejected: UNIQUE constraint failed: plot.plot_code
+[PASS] control: A1b2 is already 100% owned, so +1% is rejected (co-owner shares on one plot would exceed 100%)

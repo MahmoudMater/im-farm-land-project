@@ -1,6 +1,6 @@
 # Team roles (6 members)
 
-**[Proposal]** Four domain roles plus two shared roles. Names are left blank for the team to fill in. Part of the grade (5 of 15) is individual, so every role includes an "explain alone" duty: each person must be able to defend their own part and still explain the whole model.
+Four domain roles plus two shared roles. Names are left blank for the team to fill in. Part of the grade (5 of 15) is individual, so every role includes an "explain alone" duty: each person must be able to defend their own part and still explain the whole model.
 
 | # | Role | Owner |
 |---|---|---|
@@ -50,3 +50,7 @@
 - Everyone writes at least one problems-log entry from their own area.
 - Everyone reviews the E-R diagram before it is frozen.
 - Everyone cites anything taken from a tool, book or classmate, and can explain it.
+
+## Study files
+
+Each role has a study file in `docs/roles/` (Egyptian Arabic) that explains what that role built, with the reasoning, the queries, likely discussion questions with answers, and a worked change request.

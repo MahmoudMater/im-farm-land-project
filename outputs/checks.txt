@@ -1,0 +1,21 @@
+[PASS] C1: every parent plot is fully used: sum of transferred area = parent area
+
+[PASS] C2: every child plot is fully explained: inbound transferred area = child area
+
+[PASS] C3: a parent plot is closed on the event date; a child plot is registered on it
+
+[PASS] C4: every closed plot is the parent in some land event
+
+[PASS] C5: every plot created by an event has an owner from its registration date
+
+[PASS] C6: owners' shares add up to 100% on every date an ownership row starts
+
+[PASS] C7: no gap in ownership: a plot has an owner on its first day and on the day before it closes
+
+[PASS] C8: every crop plan has an actual crop or is flagged in the fallow list (expected: only C2 / Summer 2025)
+
+[PASS] C9: crop plans exist for every plot-season (no plot-season without a plan)
+
+[PASS] C10: inputs are applied after the lot was received
+
+[PASS] C11: a plot is only irrigated, sampled or treated while it exists

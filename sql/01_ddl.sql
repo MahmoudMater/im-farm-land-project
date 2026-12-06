@@ -1,0 +1,254 @@
+-- ============================================================================
+-- The Plot That Split: farm land and crop history
+-- 01_ddl.sql : schema (SQLite 3.35+), 3NF, keys and constraints
+--
+-- Conventions
+--   * Table names are singular nouns in snake_case, same names as the E-R entities.
+--   * Dates are TEXT in ISO format YYYY-MM-DD (SQLite has no DATE type). Every date
+--     column has CHECK (col = date(col)) so malformed or impossible dates are rejected.
+--   * end_date / closed_on = NULL means "still open".
+--   * Foreign keys are OFF by default in SQLite: the pragma below turns them on
+--     (the runner script turns it on for every connection too).
+-- ============================================================================
+PRAGMA foreign_keys = ON;
+
+-- ---------------------------------------------------------------------------
+-- PEOPLE
+-- One table for everybody. Being an owner or a tenant is a ROLE played through
+-- OWNERSHIP / TENANCY, not a kind of person (an owner can also rent land).
+-- ---------------------------------------------------------------------------
+CREATE TABLE person (
+    person_id    INTEGER PRIMARY KEY,
+    full_name    TEXT    NOT NULL,
+    phone        TEXT,
+    national_id  TEXT    UNIQUE            -- candidate key, may be unknown (NULL)
+);
+
+-- ---------------------------------------------------------------------------
+-- LAND: plots, land events, lineage
+-- A plot is never edited when its boundary changes. The old plot is CLOSED and
+-- new plots are registered; PLOT_LINEAGE records which land went where.
+-- ---------------------------------------------------------------------------
+CREATE TABLE plot (
+    plot_id        INTEGER PRIMARY KEY,
+    plot_code      TEXT    NOT NULL UNIQUE,
+    area_m2        INTEGER NOT NULL CHECK (area_m2 > 0),
+    registered_on  TEXT    NOT NULL CHECK (registered_on = date(registered_on)),
+    closed_on      TEXT             CHECK (closed_on = date(closed_on)),
+    CHECK (closed_on IS NULL OR closed_on > registered_on)
+);
+
+CREATE TABLE land_event (
+    event_id      INTEGER PRIMARY KEY,
+    event_date    TEXT NOT NULL CHECK (event_date = date(event_date)),
+    event_reason  TEXT NOT NULL,           -- inheritance, sale and merge, ...
+    deed_ref      TEXT UNIQUE              -- registry deed number, if known
+);
+
+-- Which part of which old plot went into which new plot, in one land event.
+-- A split = one parent, several children. A merge = several parents, one child.
+-- Whether an event is a split or a merge is NOT stored: it is derivable by
+-- counting parents and children (see docs/01-solution-document.md, section 7 "derivable columns").
+CREATE TABLE plot_lineage (
+    event_id            INTEGER NOT NULL REFERENCES land_event(event_id),
+    parent_plot_id      INTEGER NOT NULL REFERENCES plot(plot_id),
+    child_plot_id       INTEGER NOT NULL REFERENCES plot(plot_id),
+    area_m2_transferred INTEGER NOT NULL CHECK (area_m2_transferred > 0),
+    PRIMARY KEY (event_id, parent_plot_id, child_plot_id),
+    CHECK (parent_plot_id <> child_plot_id)
+);
+
+-- ---------------------------------------------------------------------------
+-- OWNERSHIP (owner and period; share allows co-owners)
+-- ---------------------------------------------------------------------------
+CREATE TABLE ownership (
+    plot_id     INTEGER NOT NULL REFERENCES plot(plot_id),
+    person_id   INTEGER NOT NULL REFERENCES person(person_id),
+    start_date  TEXT    NOT NULL CHECK (start_date = date(start_date)),
+    end_date    TEXT             CHECK (end_date = date(end_date)),  -- last day owned
+    share_pct   INTEGER NOT NULL DEFAULT 100 CHECK (share_pct BETWEEN 1 AND 100),
+    PRIMARY KEY (plot_id, person_id, start_date),
+    CHECK (end_date IS NULL OR end_date >= start_date)
+);
+
+-- ---------------------------------------------------------------------------
+-- SEASONS and which plots exist in a season
+-- ---------------------------------------------------------------------------
+CREATE TABLE season (
+    season_id    INTEGER PRIMARY KEY,
+    season_name  TEXT NOT NULL UNIQUE,
+    season_kind  TEXT NOT NULL CHECK (season_kind IN ('WINTER', 'SUMMER')),
+    start_date   TEXT NOT NULL CHECK (start_date = date(start_date)),
+    end_date     TEXT NOT NULL CHECK (end_date   = date(end_date)),
+    CHECK (end_date > start_date)
+);
+
+-- Business rule (assumption A8): a plot belongs to a season if it was registered
+-- on or before the season start and was not closed on or before the season start.
+-- So a plot closed in the middle of a season still counts for that whole season,
+-- and a plot registered in the middle of a season first counts in the NEXT one.
+CREATE VIEW v_plot_season AS
+SELECT p.plot_id, p.plot_code, p.area_m2, s.season_id, s.season_name
+FROM plot p
+JOIN season s
+  ON p.registered_on <= s.start_date
+ AND (p.closed_on IS NULL OR p.closed_on > s.start_date);
+
+-- ---------------------------------------------------------------------------
+-- TENANCY: one tenant per plot per season (assumption A9)
+-- ---------------------------------------------------------------------------
+CREATE TABLE tenancy (
+    plot_id    INTEGER NOT NULL REFERENCES plot(plot_id),
+    season_id  INTEGER NOT NULL REFERENCES season(season_id),
+    tenant_id  INTEGER NOT NULL REFERENCES person(person_id),
+    rent_egp   INTEGER NOT NULL CHECK (rent_egp >= 0),
+    PRIMARY KEY (plot_id, season_id)
+);
+
+-- ---------------------------------------------------------------------------
+-- CROPS: plan and actual are different facts (assumption A10: one crop per
+-- plot per season; key = plot + season)
+-- ---------------------------------------------------------------------------
+CREATE TABLE crop (
+    crop_id    INTEGER PRIMARY KEY,
+    crop_name  TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE crop_plan (
+    plot_id    INTEGER NOT NULL REFERENCES plot(plot_id),
+    season_id  INTEGER NOT NULL REFERENCES season(season_id),
+    crop_id    INTEGER NOT NULL REFERENCES crop(crop_id),
+    PRIMARY KEY (plot_id, season_id)
+);
+
+CREATE TABLE actual_crop (
+    plot_id       INTEGER NOT NULL REFERENCES plot(plot_id),
+    season_id     INTEGER NOT NULL REFERENCES season(season_id),
+    crop_id       INTEGER NOT NULL REFERENCES crop(crop_id),
+    sown_on       TEXT NOT NULL CHECK (sown_on = date(sown_on)),
+    harvested_on  TEXT          CHECK (harvested_on = date(harvested_on)),
+    yield_kg      INTEGER       CHECK (yield_kg >= 0),   -- NULL = not harvested / failed
+    PRIMARY KEY (plot_id, season_id),
+    CHECK (harvested_on IS NULL OR harvested_on >= sown_on)
+);
+
+-- ---------------------------------------------------------------------------
+-- INPUTS: product -> lot -> application on a plot (lot traceability)
+-- ---------------------------------------------------------------------------
+CREATE TABLE input_product (
+    product_id    INTEGER PRIMARY KEY,
+    product_name  TEXT NOT NULL UNIQUE,
+    product_kind  TEXT NOT NULL CHECK (product_kind IN ('FERTILIZER', 'ORGANIC', 'PESTICIDE'))
+);
+
+CREATE TABLE input_lot (
+    lot_id         INTEGER PRIMARY KEY,
+    lot_code       TEXT    NOT NULL UNIQUE,
+    product_id     INTEGER NOT NULL REFERENCES input_product(product_id),
+    supplier_name  TEXT    NOT NULL,
+    received_on    TEXT    NOT NULL CHECK (received_on = date(received_on))
+);
+
+CREATE TABLE input_application (
+    plot_id     INTEGER NOT NULL REFERENCES plot(plot_id),
+    lot_id      INTEGER NOT NULL REFERENCES input_lot(lot_id),
+    applied_on  TEXT    NOT NULL CHECK (applied_on = date(applied_on)),
+    quantity_kg INTEGER NOT NULL CHECK (quantity_kg > 0),
+    PRIMARY KEY (plot_id, lot_id, applied_on)
+);
+
+-- ---------------------------------------------------------------------------
+-- WATER: canals and the weekly turn schedule
+-- The week is stored as two explicit columns (ISO year + ISO week number)
+-- because SQLite has no portable ISO-week function. One turn = one canal,
+-- one week, one day of that week; that key means a canal serves one plot at a
+-- time. A plot may appear on two canals in the same week.
+-- ---------------------------------------------------------------------------
+CREATE TABLE canal (
+    canal_id        INTEGER PRIMARY KEY,
+    canal_name      TEXT    NOT NULL UNIQUE,
+    max_flow_l_s    INTEGER CHECK (max_flow_l_s > 0)
+);
+
+CREATE TABLE irrigation_turn (
+    canal_id         INTEGER NOT NULL REFERENCES canal(canal_id),
+    iso_year         INTEGER NOT NULL CHECK (iso_year BETWEEN 2000 AND 2100),
+    iso_week         INTEGER NOT NULL CHECK (iso_week BETWEEN 1 AND 53),
+    turn_day         INTEGER NOT NULL CHECK (turn_day BETWEEN 1 AND 7),  -- 1 = Monday
+    plot_id          INTEGER NOT NULL REFERENCES plot(plot_id),
+    hours_allotted   INTEGER NOT NULL CHECK (hours_allotted BETWEEN 1 AND 24),
+    PRIMARY KEY (canal_id, iso_year, iso_week, turn_day)
+);
+
+-- ---------------------------------------------------------------------------
+-- SOIL
+-- ---------------------------------------------------------------------------
+CREATE TABLE soil_sample (
+    sample_id             INTEGER PRIMARY KEY,
+    plot_id               INTEGER NOT NULL REFERENCES plot(plot_id),
+    sampled_on            TEXT    NOT NULL CHECK (sampled_on = date(sampled_on)),
+    ph                    REAL    NOT NULL CHECK (ph BETWEEN 0 AND 14),
+    salinity_ds_m         REAL    NOT NULL CHECK (salinity_ds_m >= 0),
+    organic_matter_pct    REAL    NOT NULL CHECK (organic_matter_pct BETWEEN 0 AND 100),
+    UNIQUE (plot_id, sampled_on)
+);
+
+-- ---------------------------------------------------------------------------
+-- Helpful indexes (the primary keys already index their leading columns)
+-- ---------------------------------------------------------------------------
+CREATE INDEX ix_lineage_child   ON plot_lineage(child_plot_id);
+CREATE INDEX ix_ownership_person ON ownership(person_id);
+CREATE INDEX ix_tenancy_tenant  ON tenancy(tenant_id);
+CREATE INDEX ix_turn_plot       ON irrigation_turn(plot_id);
+CREATE INDEX ix_soil_plot       ON soil_sample(plot_id);
+
+-- ---------------------------------------------------------------------------
+-- TRIGGERS: rules that plain keys and CHECKs cannot express in SQLite.
+-- (They fire on INSERT only; see docs/04-problems-log.md, problem 8.)
+-- ---------------------------------------------------------------------------
+
+-- The same person cannot own the same plot twice in overlapping periods.
+CREATE TRIGGER trg_ownership_no_overlap
+BEFORE INSERT ON ownership
+WHEN EXISTS (
+    SELECT 1 FROM ownership o
+    WHERE o.plot_id = NEW.plot_id AND o.person_id = NEW.person_id
+      AND o.start_date <= COALESCE(NEW.end_date, '9999-12-31')
+      AND COALESCE(o.end_date, '9999-12-31') >= NEW.start_date)
+BEGIN
+    SELECT RAISE(ABORT, 'ownership periods of one person on one plot must not overlap');
+END;
+
+-- Co-owners' shares overlapping this period must not add up to more than 100%.
+-- (Conservative: it sums every row that overlaps the new row's period.)
+CREATE TRIGGER trg_ownership_share_limit
+BEFORE INSERT ON ownership
+WHEN (SELECT COALESCE(SUM(o.share_pct), 0) FROM ownership o
+      WHERE o.plot_id = NEW.plot_id
+        AND o.start_date <= COALESCE(NEW.end_date, '9999-12-31')
+        AND COALESCE(o.end_date, '9999-12-31') >= NEW.start_date) + NEW.share_pct > 100
+BEGIN
+    SELECT RAISE(ABORT, 'co-owner shares on one plot would exceed 100%');
+END;
+
+-- Tenancy, plan and actual crop only make sense for a plot that exists in that season.
+CREATE TRIGGER trg_tenancy_plot_in_season
+BEFORE INSERT ON tenancy
+WHEN NOT EXISTS (SELECT 1 FROM v_plot_season v WHERE v.plot_id = NEW.plot_id AND v.season_id = NEW.season_id)
+BEGIN
+    SELECT RAISE(ABORT, 'plot does not exist in this season');
+END;
+
+CREATE TRIGGER trg_plan_plot_in_season
+BEFORE INSERT ON crop_plan
+WHEN NOT EXISTS (SELECT 1 FROM v_plot_season v WHERE v.plot_id = NEW.plot_id AND v.season_id = NEW.season_id)
+BEGIN
+    SELECT RAISE(ABORT, 'plot does not exist in this season');
+END;
+
+CREATE TRIGGER trg_actual_plot_in_season
+BEFORE INSERT ON actual_crop
+WHEN NOT EXISTS (SELECT 1 FROM v_plot_season v WHERE v.plot_id = NEW.plot_id AND v.season_id = NEW.season_id)
+BEGIN
+    SELECT RAISE(ABORT, 'plot does not exist in this season');
+END;

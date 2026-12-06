@@ -1,0 +1,1 @@
+[PASS] check C11 reports the 3 deliberately bad rows: ['application A1', 'irrigation AC', 'soil A1b1']

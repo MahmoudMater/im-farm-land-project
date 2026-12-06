@@ -1,0 +1,2 @@
+[PASS] diamond self-test: P0 -> (X, Y) -> M. P0 must appear once with share 1.0
+   got [('S1', 'P0', 2, 1.0), ('S2', 'X', 1, 0.6), ('S2', 'Y', 1, 0.4), ('S3', 'M', 0, 1.0)]

@@ -1,7 +1,35 @@
 # Information Modeling Project: The Plot That Split (Idea 7)
 
-Team project for the Information Modelling course: an E-R model, 3NF relational design, SQL database, sample data and queries for a farming cooperative's land, crop and irrigation history.
+Team project for the Information Modelling course: an E-R model, 3NF relational design, SQL database, sample data and queries for a farming cooperative's land, crop and irrigation history. All data is fictional.
 
-- [PROJECT.md](PROJECT.md): requirements, story, hard parts, milestones, checklist
-- [ROLES.md](ROLES.md): the six team roles
-- `docs/`, `sql/`, `data/`, `outputs/`: deliverables as they are produced
+## Run everything
+
+```bash
+python3 scripts/run_all.py      # needs only Python 3
+```
+
+It rebuilds `build/farm.db` from scratch, runs the 11 data-quality checks and the 12 queries, compares the three required queries with hand-written expected answers, tries 14 bad inserts that must be rejected, and writes everything to `outputs/`. Expected final line: `ALL GOOD`.
+
+## Where things are
+
+| Deliverable | Files |
+|---|---|
+| 1. Solution document | [docs/01-solution-document.md](docs/01-solution-document.md) |
+| 2. Database design | [E-R diagrams](docs/02-er-diagrams.md), [relational model + normalization](docs/03-relational-model-and-normalization.md), [sql/01_ddl.sql](sql/01_ddl.sql) |
+| 3. Problems faced | [docs/04-problems-log.md](docs/04-problems-log.md) |
+| 4. Data and queries | [sql/02_load_data.sql](sql/02_load_data.sql), [sql/04_queries.sql](sql/04_queries.sql), [outputs/](outputs/) |
+
+Also: [PROJECT.md](PROJECT.md) (requirements and checklist), [ROLES.md](ROLES.md), [citations and AI use](docs/05-citations-and-ai-use.md), [change-request drill](docs/06-change-request-drill.md).
+
+## Study files, one per role (Egyptian Arabic)
+
+1. [Land & Lineage](docs/roles/role-1-land-and-lineage.md)
+2. [People & Tenancy](docs/roles/role-2-people-and-tenancy.md)
+3. [Crops & Inputs](docs/roles/role-3-crops-and-inputs.md)
+4. [Water & Soil](docs/roles/role-4-water-and-soil.md)
+5. [Queries & Data](docs/roles/role-5-queries-and-data.md)
+6. [Docs & Integration](docs/roles/role-6-docs-and-integration.md)
+
+## Note
+
+The first draft of this repository was produced with an AI assistant. Every team member must read, understand and be able to explain all of it (see the citations file).

@@ -67,23 +67,25 @@ We still need at least 5 more queries to reach the 8 required.
 
 The docx fixes only: **E-R approach, relational notation in 3NF, SQL (DDL + queries)**.
 
-**[Proposal]** (to confirm with the team and instructor):
-- DBMS: PostgreSQL (recursive queries, exclusion constraints for overlapping periods). SQLite is a simpler fallback.
-- E-R diagram: any tool the team agrees on (draw.io, Mermaid, PlantUML). Export a PNG/PDF into `docs/`.
-- Notation for tables: `TABLE (PK, column, FK*)` as taught in Section 4.
+What we chose (decision D14 in `docs/01-solution-document.md`):
+- DBMS: **SQLite**, run through Python 3's standard library. PostgreSQL was our first idea, but it is not installed here and SQLite needs nothing. The cost is that overlap rules need triggers (problem 4 in the problems log).
+- E-R diagrams: **Mermaid** `erDiagram` (GitHub draws it; the end symbols match the course notation).
+- Table notation: `TABLE (PK, column, FK*)` as taught in Section 4.
+- One command rebuilds and tests everything: `python3 scripts/run_all.py`.
 
 ## 5. Repo layout
 
 ```
 PROJECT.md   this brief
 ROLES.md     six roles and who owns what
-docs/        solution document, client questions, E-R diagram, problems log
-sql/         ddl.sql, load_data.sql, queries.sql
-data/        sample data files
-outputs/     saved query results
+docs/        01 solution document, 02 E-R diagrams, 03 relational model + normalization,
+             04 problems log, 05 citations, 06 change-request drill, roles/ (6 study files, Egyptian Arabic)
+sql/         01_ddl.sql, 02_load_data.sql, 03_checks.sql, 04_queries.sql
+scripts/     gen_load_data.py (writes 02_load_data.sql), run_all.py (build, check, query, test)
+outputs/     saved results: query_results, checks, expected_vs_actual, constraint_tests, self-tests
 ```
 
-## 6. Milestones **[Proposal]**
+## 6. Status and milestones
 
 No deadline is given in the docx; confirm the real date and back-plan from it.
 

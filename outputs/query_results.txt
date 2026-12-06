@@ -1,0 +1,166 @@
+Row counts after loading: {'actual_crop': 55, 'canal': 4, 'crop': 12, 'crop_plan': 56, 'input_application': 83, 'input_lot': 18, 'input_product': 7, 'irrigation_turn': 37, 'land_event': 4, 'ownership': 16, 'person': 16, 'plot': 15, 'plot_lineage': 8, 'season': 6, 'soil_sample': 21, 'tenancy': 54}
+
+=== Q1a: REQUIRED. Crop history of the land that is now plot A1b1, including before it was split.
+season_name    | grown_on_plot | generations_back | share_of_plot | crop_name  | yield_kg
+---------------+---------------+------------------+---------------+------------+---------
+Winter 2023-24 | A1            | 2                | 1.0           | Wheat      | 2369    
+Summer 2024    | A1            | 2                | 1.0           | Maize      | 3360    
+Winter 2024-25 | A1b           | 1                | 1.0           | Faba Beans | 694     
+Summer 2025    | A1b           | 1                | 1.0           | Sesame     | 294     
+Winter 2025-26 | A1b1          | 0                | 1.0           | Wheat      | 636     
+Summer 2026    | A1b1          | 0                | 1.0           | Maize      | 752     
+(6 rows)
+
+=== Q1b: REQUIRED (second example: a plot made by merging a split-off part with another plot)
+season_name    | grown_on_plot | generations_back | share_of_plot | crop_name      | yield_kg
+---------------+---------------+------------------+---------------+----------------+---------
+Winter 2023-24 | A1            | 2                | 0.455         | Wheat          | 2369    
+Winter 2023-24 | C1            | 1                | 0.545         | Potato         | 12144   
+Summer 2024    | A1            | 2                | 0.455         | Maize          | 3360    
+Summer 2024    | C1            | 1                | 0.545         | Cotton         | 882     
+Winter 2024-25 | A1a           | 1                | 0.455         | Berseem Clover | 13250   
+Winter 2024-25 | C1            | 1                | 0.545         | Wheat          | 1872    
+Summer 2025    | A1a           | 1                | 0.455         | Maize          | 1880    
+Summer 2025    | C1            | 1                | 0.545         | Cotton         | 828     
+Winter 2025-26 | A1a           | 1                | 0.455         | Wheat          | 1500    
+Winter 2025-26 | C1            | 1                | 0.545         | Berseem Clover | 14700   
+Summer 2026    | AC            | 0                | 1.0           | Cotton         | 1716    
+(11 rows)
+
+=== Q2a: REQUIRED. Plots irrigated from canal 'Nasr Canal' in ISO week 21 of 2026.
+turn_day | plot_code | hours_allotted
+---------+-----------+---------------
+1        | A1b1      | 3             
+2        | A1b2      | 2             
+3        | AC        | 8             
+4        | A3        | 5             
+(4 rows)
+
+=== Q2b: REQUIRED (second example: a plot that is also served by another canal that week)
+turn_day | plot_code | hours_allotted
+---------+-----------+---------------
+1        | B12       | 8             
+2        | A3        | 5             
+(2 rows)
+
+=== Q2c: REQUIRED (third example: a canal with no turns that week returns no rows)
+(no rows)
+
+=== Q3: REQUIRED. Farmers who rented two (or more) plots from the same owner in the same season.
+season_name    | farmer        | owner        | plots_rented | plots    
+---------------+---------------+--------------+--------------+----------
+Winter 2023-24 | Nabil Youssef | Mona Ali     | 2            | C1,C2    
+Winter 2023-24 | Tarek Salem   | Omar Said    | 2            | A2,A3    
+Summer 2024    | Rania Gaber   | Hoda Mostafa | 2            | B1,B2    
+Winter 2024-25 | Nabil Youssef | Mona Ali     | 2            | C1,C2    
+Winter 2025-26 | Nabil Youssef | Mona Ali     | 2            | C1,C2    
+Winter 2025-26 | Tarek Salem   | Karim Fathy  | 2            | A1b1,A1b2
+Summer 2026    | Salma Reda    | Dina Farouk  | 2            | A1b2,D1  
+(7 rows)
+
+=== Q4: People who are both owner and tenant (one person, two roles)
+full_name  | plots_owned | seasons_rented
+-----------+-------------+---------------
+Samir Adel | 1           | 4             
+(1 row)
+
+=== Q5: Yield per crop: total kg, total area harvested, kg per m2 (failed crops excluded)
+crop_name      | harvests | total_kg | area_m2 | kg_per_m2
+---------------+----------+----------+---------+----------
+Sugar Beet     | 2        | 55856    | 14200   | 3.93     
+Berseem Clover | 4        | 65770    | 25200   | 2.61     
+Onion          | 2        | 26680    | 11600   | 2.3      
+Potato         | 3        | 23972    | 11600   | 2.07     
+Rice           | 9        | 36470    | 65000   | 0.56     
+Maize          | 8        | 14670    | 37500   | 0.39     
+Wheat          | 15       | 23248    | 77600   | 0.3      
+Faba Beans     | 3        | 3022     | 14900   | 0.2      
+Sunflower      | 1        | 662      | 3600    | 0.18     
+Cotton         | 5        | 5172     | 34500   | 0.15     
+Sesame         | 2        | 702      | 8600    | 0.08     
+(11 rows)
+
+=== Q6: Plan versus reality: plots where the actual crop differs from the plan, or nothing was planted
+season_name    | plot_code | planned | actual           
+---------------+-----------+---------+------------------
+Summer 2025    | A2        | Maize   | Rice             
+Summer 2025    | B12       | Maize   | Rice             
+Summer 2025    | C2        | Sesame  | (nothing planted)
+Winter 2025-26 | A3        | Wheat   | Sugar Beet       
+(4 rows)
+
+=== Q7: Recall-style trace: which CURRENT plots now contain land that received input lot LOT-S3-1?
+current_plot | area_m2 | current_owners
+-------------+---------+---------------
+A2           | 7000    | Omar Said     
+A3           | 5200    | Omar Said     
+AC           | 11000   | Yasmin Anwar  
+D1           | 9000    | Dina Farouk   
+D2           | 3600    | Dina Farouk   
+(5 rows)
+
+=== Q8: Soil alerts: current plots whose latest sample has pH above 8.0 or salinity above 3.0 dS/m
+plot_code | sampled_on | ph  | salinity_ds_m
+----------+------------+-----+--------------
+A1b1      | 2026-01-20 | 8.1 | 3.1          
+(1 row)
+
+=== Q9: Soil history of the land that is now plot A1b1 (samples taken before the splits count)
+sampled_on | sampled_plot | ph  | salinity_ds_m | organic_matter_pct
+-----------+--------------+-----+---------------+-------------------
+2023-12-05 | A1           | 7.6 | 1.8           | 2.1               
+2024-06-10 | A1           | 7.8 | 2.0           | 2.0               
+2025-02-12 | A1b          | 7.9 | 2.6           | 1.9               
+2026-01-20 | A1b1         | 8.1 | 3.1           | 1.8               
+(4 rows)
+
+=== Q10: Plots served by more than one canal in the same week
+plot_code | iso_year | iso_week | canals | canal_names             
+----------+----------+----------+--------+-------------------------
+A3        | 2026     | 21       | 2      | Nasr Canal + Salam Canal
+(1 row)
+
+=== Q11: Plots that exist in a season but have no recorded crop (fallow or missing data)
+season_name | plot_code
+------------+----------
+Summer 2025 | C2       
+(1 row)
+
+=== Q12: Rent income per owner per season (co-owners split the rent by their share)
+season_name    | owner        | rent_income_egp
+---------------+--------------+----------------
+Winter 2023-24 | Omar Said    | 3050.0         
+Winter 2023-24 | Mona Ali     | 2620.0         
+Winter 2023-24 | Dina Farouk  | 2250.0         
+Winter 2023-24 | Ahmed Hassan | 2100.0         
+Winter 2023-24 | Hoda Mostafa | 2000.0         
+Summer 2024    | Omar Said    | 3200.0         
+Summer 2024    | Mona Ali     | 2760.0         
+Summer 2024    | Dina Farouk  | 2360.0         
+Summer 2024    | Ahmed Hassan | 2200.0         
+Summer 2024    | Hoda Mostafa | 2100.0         
+Winter 2024-25 | Dina Farouk  | 3470.0         
+Winter 2024-25 | Omar Said    | 3360.0         
+Winter 2024-25 | Mona Ali     | 2890.0         
+Winter 2024-25 | Hoda Mostafa | 2200.0         
+Winter 2024-25 | Layla Kamal  | 1380.0         
+Winter 2024-25 | Karim Fathy  | 940.0          
+Summer 2025    | Dina Farouk  | 3630.0         
+Summer 2025    | Omar Said    | 3500.0         
+Summer 2025    | Mona Ali     | 3010.0         
+Summer 2025    | Samir Adel   | 2300.0         
+Summer 2025    | Layla Kamal  | 1440.0         
+Summer 2025    | Karim Fathy  | 980.0          
+Winter 2025-26 | Dina Farouk  | 3948.0         
+Winter 2025-26 | Omar Said    | 3660.0         
+Winter 2025-26 | Mona Ali     | 3150.0         
+Winter 2025-26 | Samir Adel   | 2400.0         
+Winter 2025-26 | Layla Kamal  | 1500.0         
+Winter 2025-26 | Karim Fathy  | 852.0          
+Summer 2026    | Dina Farouk  | 4106.0         
+Summer 2026    | Omar Said    | 3810.0         
+Summer 2026    | Yasmin Anwar | 3440.0         
+Summer 2026    | Samir Adel   | 2500.0         
+Summer 2026    | Mona Ali     | 1410.0         
+Summer 2026    | Karim Fathy  | 884.0          
+(34 rows)
