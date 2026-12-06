@@ -10,6 +10,12 @@ python3 scripts/run_all.py      # needs only Python 3
 
 It rebuilds `build/farm.db` from scratch, runs the 11 data-quality checks and the 12 queries, compares the three required queries with hand-written expected answers, tries 14 bad inserts that must be rejected, and writes everything to `outputs/`. Expected final line: `ALL GOOD`.
 
+## E-R diagram
+
+![Logical E-R diagram](docs/images/er-logical.png)
+
+Conceptual version: [docs/images/er-conceptual.png](docs/images/er-conceptual.png). Lineage of the sample plots: [docs/images/lineage.png](docs/images/lineage.png). Source code of all three (Mermaid) and the explanation: [docs/02-er-diagrams.md](docs/02-er-diagrams.md).
+
 ## Where things are
 
 | Deliverable | Files |

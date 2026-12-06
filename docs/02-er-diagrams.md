@@ -11,9 +11,13 @@ Notation: the diagrams are written in Mermaid (GitHub draws them in the browser)
 
 Read each line from the side of the first entity: `PLOT ||--|{ OWNERSHIP` means *each PLOT must be owned through one or more OWNERSHIPs* and *each OWNERSHIP must be of one and only one PLOT*.
 
+PNG exports of all three diagrams are in `docs/images/` ([conceptual](images/er-conceptual.png), [logical](images/er-logical.png), [lineage](images/lineage.png)). They are rendered from the same Mermaid code below, with the ELK layout so lines do not cross the tables.
+
 ## 1. Conceptual E-R diagram (entity classes and relationships, no columns)
 
 The many-to-many relationships of the story (person-plot, plot-season, plot-canal, plot-plot) are drawn with their **intersection entities** (OWNERSHIP, TENANCY, IRRIGATION TURN, PLOT LINEAGE) because each one carries its own facts.
+
+![Conceptual E-R diagram](images/er-conceptual.png)
 
 ```mermaid
 erDiagram
@@ -40,6 +44,8 @@ erDiagram
 ```
 
 ## 2. Logical E-R diagram (with columns, PK and FK)
+
+![Logical E-R diagram](images/er-logical.png)
 
 ```mermaid
 erDiagram
@@ -170,6 +176,8 @@ erDiagram
 ## 3. The lineage in one picture (the sample data)
 
 Each arrow is a row of `plot_lineage`, with the area in m2. Plots in brackets still exist today.
+
+![Plot lineage](images/lineage.png)
 
 ```mermaid
 flowchart LR
