@@ -19,3 +19,5 @@
 [PASS] C10: inputs are applied after the lot was received
 
 [PASS] C11: a plot is only irrigated, sampled or treated while it exists
+
+[PASS] C12: every tenancy, plan and actual crop is for a plot that exists in that season

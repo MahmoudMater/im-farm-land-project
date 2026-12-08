@@ -2,13 +2,15 @@
 
 > ملف مذاكرة بالمصري. المصطلحات التقنية بالإنجليزي. شغّل `python3 scripts/run_all.py` وإنت بتذاكر.
 
-## 1. الدور ده عمل إيه
+> **ملحوظة:** المسودة الأولى اتعملت بمساعدة AI (ملف 05). "بتاعتك" هنا يعني الجزء اللي إنت مسؤول تفهمه وتشرحه. ما تقولش إنك كتبت أو اختبرت حاجة بإيدك إلا لو عملت كده فعلًا.
 
-- صمّم `season`, `crop`, `crop_plan`, `actual_crop`, `input_product`, `input_lot`, `input_application`.
-- عمل **normalization للـ raw form رقم 1** (ورقة الموسم: `docs/03-relational-model-and-normalization.md` قسم 2).
-- كتب Q5 (الإنتاجية لكل محصول)، Q6 (الخطة مقابل الواقع)، Q11 (قطع من غير محصول)، وساعد في Q7 (تتبّع lot).
-- كتب الـ checks: C8, C9, C10.
-- مسؤول عن القرارات D8, D9, D11, D13.
+## 1. الدور ده مسؤول عن إيه
+
+- الجداول: `season`, `crop`, `crop_plan`, `actual_crop`, `input_product`, `input_lot`, `input_application`.
+- **normalization للـ raw form رقم 1** (ورقة الموسم: `docs/03-relational-model-and-normalization.md` قسم 2).
+- Q5 (الإنتاجية لكل محصول)، Q6 (الخطة مقابل الواقع)، Q11 (قطع من غير محصول)، وساعد في Q7 (تتبّع lot).
+- الـ checks: C8, C9, C10, C12.
+- القرارات D8, D9, D11, D13.
 
 ## 2. الجداول بتاعتك
 
@@ -57,8 +59,8 @@
 1. **Tidy:** شيل `Total Yield` (calculated). `Owner Names` مجموعة مخفية (شركاء) وبتتغيّر مع الزمن → تروح لـ `ownership`. اخترع identifiers (`Plot Id`...). شيل `Season Id` من المدخلات (derivable).
 2. **1NF:** فكّ التداخل مرتين → `SEASON`, `PLOT SEASON (Season Id, Plot Id ...)`, `APPLICATION (Plot Id, Lot Code, Applied On ...)`.
 3. **2NF:** `Plot Code/Area` بتعتمد على `Plot Id` بس → `PLOT`. بيانات الـ lot بتعتمد على `Lot Code` بس → `INPUT LOT`.
-4. **3NF:** `Tenant Name/Phone` بتعتمد على `Tenant Id` → `PERSON`. أسامي المحاصيل → `CROP`. `Product Kind` بتعتمد على `Product Name` → `INPUT PRODUCT`.
-5. **اختيار تصميم مش من الـ normalization:** تقسيم `PLOT SEASON` لـ tenancy وplan وactual (D8).
+4. **3NF:** `Tenant Name/Phone` بتعتمد على `Tenant Id` → `PERSON`. `Product Kind` بتعتمد على `Product Name` → `INPUT PRODUCT`.
+5. **اختيارات تصميم مش من الـ normalization:** (أ) جدول `CROP`: مفيش عمود بيعتمد على اسم المحصول، فمش transitive dependency؛ إحنا اخترعنا identifier عشان الاسم يتكتب مرة واحدة. (ب) تقسيم `PLOT SEASON` لـ tenancy وplan وactual (D8).
 
 التفاصيل الكاملة وكل الخطوات في `docs/03-relational-model-and-normalization.md`.
 
@@ -77,7 +79,7 @@ WHERE a.crop_id IS NULL OR a.crop_id <> cp.crop_id
 
 **Q11:** القطع الموجودة في الموسم (من الـ view) من غير صف في `actual_crop`. المتوقع صف واحد: C2 Summer 2025.
 
-**Q7 (recall):** من الـ lot `LOT-S3-1` نمشي لقدام في الـ lineage ونطلع **القطع الحالية** اللي فيها الأرض دي: `A2, A3, AC, D1, D2`. (AC لأن الـ lot اتحط على A1a، وA1a اتدمجت في AC.)
+**Q7 (recall):** أنهي **قطع حالية** فيها أرض اتحط عليها الـ lot `LOT-S3-1`، وكام متر؟ بنمشي لورا من كل قطعة حالية ونقف عند أول قطعة اتسمّدت، ونضرب النسبة × المساحة. النتيجة: `A2, A3, D1, D2` كاملين، و`AC` فيها **6000 من 11000 م² بس** (الجزء اللي جاي من `C1`).
 
 ## 7. الـ checks بتاعتك
 
@@ -88,6 +90,7 @@ WHERE a.crop_id IS NULL OR a.crop_id <> cp.crop_id
 ## 8. المشاكل المرتبطة
 
 - **المشكلة 2:** قاعدة "القطعة موجودة في الموسم" عدّت قطعة مرتين في أول نسخة.
+- **المشكلة 13:** Q1 وQ7 كانوا بيدّوا رقم القطعة كلها لجزء منها (اتحلت).
 - **المشكلة 9:** assumption 10 (محصول واحد) غير مؤكّد.
 
 ## 9. نسخة قصيرة من الموديل كله
@@ -101,7 +104,7 @@ WHERE a.crop_id IS NULL OR a.crop_id <> cp.crop_id
 3. **ليه المفتاح (plot, season) مش (plot, season, crop)؟** assumption 10.
 4. **ليه `yield_kg` ممكن NULL؟** لسه ما اتحصدش أو فشل (A1b2 Tomato).
 5. **ليه مفيش `season_id` في `input_application`؟** derivable من التاريخ (بس لازم القطعة تكون موجودة وقتها).
-6. **إزاي تعمل recall لـ lot؟** Q7: القطع اللي اتحط عليها الـ lot ثم نمشي لقدام في الـ lineage.
+6. **إزاي تعمل recall لـ lot؟** Q7: من القطع الحالية نمشي لورا في الـ lineage لحد القطع اللي اتحط عليها الـ lot، ونحسب المساحة المتأثرة.
 7. **ليه المنتج واللوت جدولين؟** `product_kind` بيتحدد بالمنتج (transitive dependency لو في lot).
 8. **ليه `supplier_name` نص في lot مش جدول؟** معندناش حاجة تانية عن المورّد. لو العميل طلب تليفون وعنوان نعمل `supplier`.
 

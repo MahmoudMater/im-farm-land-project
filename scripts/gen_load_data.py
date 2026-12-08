@@ -47,6 +47,10 @@ people = [
     (14, "Dina Farouk", "0100-100-0014", "27401010100144"),
     (15, "Ibrahim Naguib", None, "28401010100155"),      # no phone on file
     (16, "Yasmin Anwar", "0100-100-0016", "28601010100166"),
+    (17, "Fatma Sobhy", "0100-100-0017", "27301010100177"),
+    (18, "Adel Ramzy", "0100-100-0018", "27001010100188"),
+    (19, "Nadia Helmy", "0100-100-0019", "28001010100199"),
+    (20, "Wael Shawky", "0100-100-0020", None),
 ]
 sql.append(rows("person", ["person_id", "full_name", "phone", "national_id"], people))
 pid = {p[1].split()[0]: p[0] for p in people}
@@ -68,6 +72,19 @@ plots = [  # id, code, area, registered, closed
     (13, "A1b1", 2000, "2025-11-01", None),
     (14, "A1b2", 1400, "2025-11-01", None),
     (15, "AC", 11000, "2026-03-15", None),
+    # a second area of the cooperative, registered later
+    (16, "E1", 9000, "2025-04-01", "2025-11-01"),
+    (17, "F1", 3600, "2025-04-01", "2025-11-01"),
+    (18, "G1", 7000, "2025-04-01", "2026-05-01"),
+    (19, "G2", 4500, "2025-04-01", "2026-05-01"),
+    (20, "E1a", 4000, "2025-11-01", None),
+    (21, "E1b", 3000, "2025-11-01", None),
+    (22, "E1c", 2000, "2025-11-01", None),
+    (23, "F1a", 2000, "2025-11-01", "2026-05-01"),
+    (24, "F1b", 1600, "2025-11-01", "2026-05-01"),
+    (25, "F1m", 3600, "2026-05-01", None),
+    (26, "M1", 6000, "2026-05-01", None),
+    (27, "M2", 5500, "2026-05-01", None),
 ]
 sql.append(rows("plot", ["plot_id", "plot_code", "area_m2", "registered_on", "closed_on"], plots))
 P = {p[1]: p for p in plots}
@@ -77,10 +94,18 @@ events = [
     (2, "2025-05-01", "Sale: one buyer bought B1 and B2 and merged them", "DEED-2025-0188"),
     (3, "2025-11-01", "A1b divided into two parts, one part co-owned", "DEED-2025-0977"),
     (4, "2026-03-15", "Sale: one buyer bought A1a and C1 and merged them (mid-season)", None),
+    (5, "2025-11-01", "E1 divided in three between heirs", "DEED-2025-0981"),
+    (6, "2025-11-01", "F1 divided into two parts", "DEED-2025-0990"),
+    (7, "2026-05-01", "The two parts of F1 joined again", "DEED-2026-0107"),
+    (8, "2026-05-01", "G1 and G2 re-divided into two new plots (split and merge together)", "DEED-2026-0111"),
 ]
 sql.append(rows("land_event", ["event_id", "event_date", "event_reason", "deed_ref"], events))
 lineage = [(1, 1, 10, 5000), (1, 1, 11, 3400), (2, 4, 12, 4200), (2, 5, 12, 3800),
-           (3, 11, 13, 2000), (3, 11, 14, 1400), (4, 10, 15, 5000), (4, 6, 15, 6000)]
+           (3, 11, 13, 2000), (3, 11, 14, 1400), (4, 10, 15, 5000), (4, 6, 15, 6000),
+           (5, 16, 20, 4000), (5, 16, 21, 3000), (5, 16, 22, 2000),
+           (6, 17, 23, 2000), (6, 17, 24, 1600),
+           (7, 23, 25, 2000), (7, 24, 25, 1600),
+           (8, 18, 26, 5000), (8, 19, 26, 1000), (8, 18, 27, 2000), (8, 19, 27, 3500)]
 sql.append(rows("plot_lineage", ["event_id", "parent_plot_id", "child_plot_id", "area_m2_transferred"], lineage))
 
 # ---------------- ownership ----------------
@@ -101,6 +126,18 @@ own = [  # plot, person, start, end, share
     ("D1", "Dina", "2023-01-01", None, 100),
     ("D2", "Dina", "2023-01-01", None, 100),
     ("AC", "Yasmin", "2026-03-15", None, 100),
+    ("E1", "Fatma", "2025-04-01", "2025-10-31", 100),
+    ("E1a", "Fatma", "2025-11-01", None, 100),
+    ("E1b", "Adel", "2025-11-01", None, 100),
+    ("E1c", "Nadia", "2025-11-01", None, 100),
+    ("F1", "Adel", "2025-04-01", "2025-10-31", 100),
+    ("F1a", "Adel", "2025-11-01", "2026-04-30", 100),
+    ("F1b", "Adel", "2025-11-01", "2026-04-30", 100),
+    ("F1m", "Adel", "2026-05-01", None, 100),
+    ("G1", "Nadia", "2025-04-01", "2026-04-30", 100),
+    ("G2", "Wael", "2025-04-01", "2026-04-30", 100),
+    ("M1", "Nadia", "2026-05-01", None, 100),
+    ("M2", "Wael", "2026-05-01", None, 100),
 ]
 sql.append(rows("ownership", ["plot_id", "person_id", "start_date", "end_date", "share_pct"],
                 [(P[c][0], pid[n], s, e, sh) for c, n, s, e, sh in own]))
@@ -146,6 +183,10 @@ rot = {
     "A1b1": {5: "Wheat", 6: "Maize"},
     "A1b2": {5: "Potato", 6: "Tomato"},
     "AC": {6: "Cotton"},
+    "E1": {4: "Rice"}, "F1": {4: "Maize"}, "G1": {4: "Cotton", 5: "Wheat"}, "G2": {4: "Maize", 5: "Faba Beans"},
+    "E1a": {5: "Wheat", 6: "Rice"}, "E1b": {5: "Onion", 6: "Maize"}, "E1c": {5: "Potato", 6: "Sesame"},
+    "F1a": {5: "Wheat"}, "F1b": {5: "Berseem Clover"}, "F1m": {6: "Maize"},
+    "M1": {6: "Rice"}, "M2": {6: "Cotton"},
 }
 # the story must agree with the season rule
 for code in P:
@@ -169,8 +210,9 @@ for sid in S:
         if (code, sid) in no_actual:
             continue
         start = D(S[sid][3])
-        sown = start + timedelta(days=14 if S[sid][2] == "WINTER" else 10)
-        harv = start + timedelta(days=150 if S[sid][2] == "WINTER" else 140)
+        # farmers do not all sow and harvest on the same day
+        sown = start + timedelta(days=(14 if S[sid][2] == "WINTER" else 10) + (P[code][0] * 3 + sid) % 7)
+        harv = start + timedelta(days=(150 if S[sid][2] == "WINTER" else 140) + (P[code][0] * 5 + sid) % 11)
         var = 1 + ((P[code][0] * 7 + sid * 3) % 9 - 4) / 50
         yld = round(P[code][2] * kg_m2[actual] * var)
         if (code, sid) in failed:
@@ -178,6 +220,8 @@ for sid in S:
         else:
             actual_rows.append((P[code][0], sid, cid[actual], sown.isoformat(), harv.isoformat(), yld))
 sql.append(rows("crop_plan", ["plot_id", "season_id", "crop_id"], plan_rows))
+sql.append("-- A plot closed in the middle of a season (A1a and C1, 15 March 2026) is still farmed until\n"
+           "-- harvest, so their harvest dates are AFTER closed_on (assumption 9). This is intended.")
 sql.append(rows("actual_crop", ["plot_id", "season_id", "crop_id", "sown_on", "harvested_on", "yield_kg"], actual_rows))
 
 # ---------------- tenancy ----------------
@@ -224,7 +268,8 @@ for (pl, sid, c, sown, harv, yld) in actual_rows:
 sql.append(rows("input_application", ["plot_id", "lot_id", "applied_on", "quantity_kg"], apps))
 
 # ---------------- canals and turns (explicit, hand-chosen weeks) ----------------
-canals = [(1, "Nasr Canal", 900), (2, "Salam Canal", 650), (3, "Bahr Qadim Canal", 500), (4, "Tawfiqia Branch", 300)]
+canals = [(1, "Nasr Canal", 900), (2, "Salam Canal", 650), (3, "Bahr Qadim Canal", 500), (4, "Tawfiqia Branch", 300),
+          (5, "Mahmoudiya Feeder", 250)]   # new feeder: no turns scheduled yet
 sql.append(rows("canal", ["canal_id", "canal_name", "max_flow_l_s"], canals))
 turns_def = {
     (2024, 10): {1: [("A1", 6), ("A2", 5)], 2: [("B1", 4), ("B2", 4)], 3: [("C1", 6)], 4: [("D1", 8)]},
@@ -257,6 +302,8 @@ soil = [
     ("C2", "2024-02-10", 7.6, 2.2, 2.0), ("D1", "2024-03-05", 6.9, 0.9, 3.0),
     ("D1", "2026-02-10", 7.0, 1.0, 2.9), ("D2", "2024-03-05", 7.2, 1.3, 2.6),
     ("AC", "2026-05-20", 7.9, 2.9, 1.7),
+    ("F1", "2025-06-15", 7.3, 1.5, 2.4), ("G1", "2025-07-01", 7.5, 1.9, 2.1),
+    ("G2", "2025-07-01", 7.1, 1.2, 2.7), ("E1", "2025-08-20", 7.4, 1.4, 2.5),
 ]
 sql.append(rows("soil_sample", ["sample_id", "plot_id", "sampled_on", "ph", "salinity_ds_m", "organic_matter_pct"],
                 [(i + 1, P[c][0], d, ph, ec, om) for i, (c, d, ph, ec, om) in enumerate(soil)]))

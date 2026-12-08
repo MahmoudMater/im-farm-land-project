@@ -4,7 +4,7 @@ Project rule 3: *"Any text, diagram or SQL from a tool, a book or a classmate mu
 
 ## AI assistant
 
-The first full draft of this repository (the sample-data generator, the DDL, the checks, the queries, the test runner, the E-R diagrams, the solution document, the normalization write-ups, the problems log and the per-role study notes) was produced with **Claude (Anthropic's AI assistant, Claude Code)** from the project text and the course material. The team is responsible for it: **every member must read it, understand it, change it where it is wrong, and be able to explain it alone.** The problems log was written about the real events of that drafting, not invented, but the team should add its own entries from its own work.
+The first full draft of this repository (the sample-data generator, the DDL, the checks, the queries, the test runner, the E-R diagrams, the solution document, the normalization write-ups, the problems log and the per-role study notes) was produced with **Claude (Anthropic's AI assistant, Claude Code)** from the project text and the course material. The team is responsible for it: **every member must read it, understand it, change it where it is wrong, and be able to explain it alone.** The problems log (entries 1-15) records events of that drafting and of a later review of the draft; the team must add its own entries from its own work.
 
 ## Course material used
 

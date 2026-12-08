@@ -11,13 +11,35 @@ Notation: the diagrams are written in Mermaid (GitHub draws them in the browser)
 
 Read each line from the side of the first entity: `PLOT ||--|{ OWNERSHIP` means *each PLOT must be owned through one or more OWNERSHIPs* and *each OWNERSHIP must be of one and only one PLOT*.
 
-PNG exports of all three diagrams are in `docs/images/` ([conceptual](images/er-conceptual.png), [logical](images/er-logical.png), [lineage](images/lineage.png)). They are rendered from the same Mermaid code below, with the ELK layout so lines do not cross the tables.
+PNG exports of all four diagrams are in `docs/images/` ([conceptual](images/er-conceptual.png), [resolved](images/er-resolved.png), [logical](images/er-logical.png), [lineage](images/lineage.png)). They are rendered from the same Mermaid code below, with the ELK layout so lines do not cross the tables.
 
 ## 1. Conceptual E-R diagram (entity classes and relationships, no columns)
 
-The many-to-many relationships of the story (person-plot, plot-season, plot-canal, plot-plot) are drawn with their **intersection entities** (OWNERSHIP, TENANCY, IRRIGATION TURN, PLOT LINEAGE) because each one carries its own facts.
+Many-to-many relationships are drawn as such (sentences M1-M7 in the solution document). SEASON also takes part in renting, planning and growing: a three-way relationship that becomes clear in the resolved diagram below. A LAND EVENT closes old plots and creates new ones.
 
 ![Conceptual E-R diagram](images/er-conceptual.png)
+
+```mermaid
+erDiagram
+    PERSON        }|--o{ PLOT        : "owns"
+    PERSON        }o--o{ PLOT        : "rents"
+    SEASON        }o--o{ PLOT        : "is when it is rented and cropped"
+    CROP          }o--o{ PLOT        : "is planned for"
+    CROP          }o--o{ PLOT        : "is grown on"
+    LAND_EVENT    |o--|{ PLOT        : "closes"
+    LAND_EVENT    |o--|{ PLOT        : "creates"
+    PLOT          }o--o{ PLOT        : "is made from"
+    INPUT_PRODUCT ||--o{ INPUT_LOT   : "is delivered as"
+    INPUT_LOT     }o--o{ PLOT        : "is spread on"
+    CANAL         }o--o{ PLOT        : "waters"
+    PLOT          ||--o{ SOIL_SAMPLE : "is sampled in"
+```
+
+## 2. Resolved E-R diagram (many-to-many replaced by intersection entities)
+
+Each many-to-many relationship carries its own facts, so it becomes an **intersection entity** (OWNERSHIP, TENANCY, CROP PLAN, ACTUAL CROP, INPUT APPLICATION, IRRIGATION TURN, PLOT LINEAGE).
+
+![Resolved E-R diagram](images/er-resolved.png)
 
 ```mermaid
 erDiagram
@@ -29,11 +51,11 @@ erDiagram
     LAND_EVENT  ||--|{ PLOT_LINEAGE      : "consists of"
     PLOT        ||--o{ PLOT_LINEAGE      : "is parent in"
     PLOT        ||--o{ PLOT_LINEAGE      : "is child in"
-    PLOT        ||--o{ CROP_PLAN         : "has"
-    SEASON      ||--o{ CROP_PLAN         : "has"
+    PLOT        ||--o{ CROP_PLAN         : "is planned through"
+    SEASON      ||--o{ CROP_PLAN         : "schedules"
     CROP        ||--o{ CROP_PLAN         : "is planned in"
-    PLOT        ||--o{ ACTUAL_CROP       : "has"
-    SEASON      ||--o{ ACTUAL_CROP       : "has"
+    PLOT        ||--o{ ACTUAL_CROP       : "carries"
+    SEASON      ||--o{ ACTUAL_CROP       : "records"
     CROP        ||--o{ ACTUAL_CROP       : "is grown in"
     INPUT_PRODUCT ||--o{ INPUT_LOT       : "is delivered as"
     INPUT_LOT   ||--o{ INPUT_APPLICATION : "is spread in"
@@ -43,7 +65,7 @@ erDiagram
     PLOT        ||--o{ SOIL_SAMPLE       : "is sampled in"
 ```
 
-## 2. Logical E-R diagram (with columns, PK and FK)
+## 3. Logical E-R diagram (with columns, PK and FK)
 
 ![Logical E-R diagram](images/er-logical.png)
 
@@ -159,11 +181,11 @@ erDiagram
     LAND_EVENT    ||--|{ PLOT_LINEAGE      : "consists of"
     PLOT          ||--o{ PLOT_LINEAGE      : "is parent in"
     PLOT          ||--o{ PLOT_LINEAGE      : "is child in"
-    PLOT          ||--o{ CROP_PLAN         : "has"
-    SEASON        ||--o{ CROP_PLAN         : "has"
+    PLOT          ||--o{ CROP_PLAN         : "is planned through"
+    SEASON        ||--o{ CROP_PLAN         : "schedules"
     CROP          ||--o{ CROP_PLAN         : "is planned in"
-    PLOT          ||--o{ ACTUAL_CROP       : "has"
-    SEASON        ||--o{ ACTUAL_CROP       : "has"
+    PLOT          ||--o{ ACTUAL_CROP       : "carries"
+    SEASON        ||--o{ ACTUAL_CROP       : "records"
     CROP          ||--o{ ACTUAL_CROP       : "is grown in"
     INPUT_PRODUCT ||--o{ INPUT_LOT         : "is delivered as"
     INPUT_LOT     ||--o{ INPUT_APPLICATION : "is spread in"
@@ -173,7 +195,7 @@ erDiagram
     PLOT          ||--o{ SOIL_SAMPLE       : "is sampled in"
 ```
 
-## 3. The lineage in one picture (the sample data)
+## 4. The lineage in one picture (the sample data)
 
 Each arrow is a row of `plot_lineage`, with the area in m2. Plots in brackets still exist today.
 
@@ -189,6 +211,17 @@ flowchart LR
     C1["C1 (6000)"] -- "6000, event 4" --> AC
     B1["B1 (4200)"] -- "4200, event 2" --> B12["[B12] (8000)"]
     B2["B2 (3800)"] -- "3800, event 2" --> B12
+    E1["E1 (9000)"] -- "4000, event 5" --> E1a["[E1a] (4000)"]
+    E1 -- "3000, event 5" --> E1b["[E1b] (3000)"]
+    E1 -- "2000, event 5" --> E1c["[E1c] (2000)"]
+    F1["F1 (3600)"] -- "2000, event 6" --> F1a["F1a (2000)"]
+    F1 -- "1600, event 6" --> F1b["F1b (1600)"]
+    F1a -- "2000, event 7" --> F1m["[F1m] (3600)"]
+    F1b -- "1600, event 7" --> F1m
+    G1["G1 (7000)"] -- "5000, event 8" --> M1["[M1] (6000)"]
+    G1 -- "2000, event 8" --> M2["[M2] (5500)"]
+    G2["G2 (4500)"] -- "1000, event 8" --> M1
+    G2 -- "3500, event 8" --> M2
 ```
 
-Events: 1 = inheritance split (1 Nov 2024), 2 = merge by a buyer (1 May 2025), 3 = split with a co-owned part (1 Nov 2025), 4 = merge by a buyer in the middle of a season (15 Mar 2026). A2, A3, C2, D1, D2 never changed.
+Events: 1 = inheritance split (1 Nov 2024), 2 = merge by a buyer (1 May 2025), 3 = split with a co-owned part (1 Nov 2025), 4 = merge by a buyer in the middle of a season (15 Mar 2026), 5 = split in three (1 Nov 2025), 6 = split (1 Nov 2025), 7 = the two parts joined again (1 May 2026), 8 = two plots re-divided into two others (1 May 2026). A2, A3, C2, D1, D2 never changed.

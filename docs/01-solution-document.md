@@ -19,7 +19,7 @@ Our design principle: **a plot is never edited when its boundary changes. The ol
 | 1 | Does every plot have its own registry number? Can two plots share a code? | Each plot has an internal id and a unique code (A1, A1b, ...). |
 | 2 | When a plot is split or merged, does the old plot keep its identity? | No. The old plot is closed on the event date; new plots are registered on that date. |
 | 3 | Does the area always add up in a split or a merge (roads, canals, measuring errors)? | Yes. Area is never lost: every parent plot is fully used and every child plot is fully explained (checks C1, C2). |
-| 4 | Can part of plot A and part of plot B go into new plots in the same event? | The model allows it (many parents and many children per event). Our sample data has only pure splits and pure merges. |
+| 4 | Can part of plot A and part of plot B go into new plots in the same event? | Yes: many parents and many children per event. Sample event 8 re-divides G1 and G2 into M1 and M2. |
 | 5 | Can a plot have several owners at once? | Yes (co-ownership). Each owner has a percentage share; the shares add up to 100. |
 | 6 | Does a tenant rent a whole plot or part of it? | A whole plot. One tenant per plot per season. |
 | 7 | Is the rental unit the season? Can a tenant leave in the middle of a season? | The unit is the season. Mid-season changes of tenant are not modeled. |
@@ -60,6 +60,20 @@ For each class: what is **one instance**, and what **distinguishes** one instanc
 
 ## 4. Relationships: two sentences each (must / may, one / one or more)
 
+### 4.1 Conceptual level: the many-to-many relationships of the story
+
+| # | Sentence 1 | Sentence 2 | Resolved by |
+|---|---|---|---|
+| M1 | Each PERSON may own one or more PLOTs. | Each PLOT must be owned by one or more PERSONs. | OWNERSHIP |
+| M2 | Each PERSON may rent one or more PLOTs (in a SEASON). | Each PLOT may be rented by one or more PERSONs over the seasons. | TENANCY |
+| M3 | Each CROP may be planned for one or more PLOTs. | Each PLOT may be planned for one or more CROPs over the seasons. | CROP PLAN |
+| M4 | Each CROP may be grown on one or more PLOTs. | Each PLOT may grow one or more CROPs over the seasons. | ACTUAL CROP |
+| M5 | Each INPUT LOT may be spread on one or more PLOTs. | Each PLOT may receive one or more INPUT LOTs. | INPUT APPLICATION |
+| M6 | Each CANAL may water one or more PLOTs. | Each PLOT may be watered by one or more CANALs. | IRRIGATION TURN |
+| M7 | Each PLOT may be made from one or more older PLOTs. | Each PLOT may become part of one or more newer PLOTs. | PLOT LINEAGE (with LAND EVENT) |
+
+### 4.2 After resolving them: one-to-many only
+
 | # | Relationship | Sentence 1 | Sentence 2 |
 |---|---|---|---|
 | R1 | PLOT - OWNERSHIP | Each PLOT must be owned through one or more OWNERSHIPs. | Each OWNERSHIP must be of one and only one PLOT. |
@@ -70,11 +84,11 @@ For each class: what is **one instance**, and what **distinguishes** one instanc
 | R6 | LAND EVENT - PLOT LINEAGE | Each LAND EVENT must consist of one or more PLOT LINEAGEs. | Each PLOT LINEAGE must belong to one and only one LAND EVENT. |
 | R7 | PLOT (parent) - PLOT LINEAGE | Each PLOT may be the parent in one or more PLOT LINEAGEs. | Each PLOT LINEAGE must have one and only one PLOT as its parent. |
 | R8 | PLOT (child) - PLOT LINEAGE | Each PLOT may be the child in one or more PLOT LINEAGEs. | Each PLOT LINEAGE must have one and only one PLOT as its child. |
-| R9 | PLOT - CROP PLAN | Each PLOT may have one or more CROP PLANs. | Each CROP PLAN must be for one and only one PLOT. |
-| R10 | SEASON - CROP PLAN | Each SEASON may have one or more CROP PLANs. | Each CROP PLAN must be for one and only one SEASON. |
+| R9 | PLOT - CROP PLAN | Each PLOT may be planned through one or more CROP PLANs. | Each CROP PLAN must be for one and only one PLOT. |
+| R10 | SEASON - CROP PLAN | Each SEASON may schedule one or more CROP PLANs. | Each CROP PLAN must be for one and only one SEASON. |
 | R11 | CROP - CROP PLAN | Each CROP may be planned in one or more CROP PLANs. | Each CROP PLAN must be for one and only one CROP. |
-| R12 | PLOT - ACTUAL CROP | Each PLOT may have one or more ACTUAL CROPs. | Each ACTUAL CROP must be on one and only one PLOT. |
-| R13 | SEASON - ACTUAL CROP | Each SEASON may have one or more ACTUAL CROPs. | Each ACTUAL CROP must be in one and only one SEASON. |
+| R12 | PLOT - ACTUAL CROP | Each PLOT may carry one or more ACTUAL CROPs. | Each ACTUAL CROP must be on one and only one PLOT. |
+| R13 | SEASON - ACTUAL CROP | Each SEASON may record one or more ACTUAL CROPs. | Each ACTUAL CROP must be in one and only one SEASON. |
 | R14 | CROP - ACTUAL CROP | Each CROP may be grown in one or more ACTUAL CROPs. | Each ACTUAL CROP must be of one and only one CROP. |
 | R15 | INPUT PRODUCT - INPUT LOT | Each INPUT PRODUCT may be delivered in one or more INPUT LOTs. | Each INPUT LOT must be of one and only one INPUT PRODUCT. |
 | R16 | INPUT LOT - INPUT APPLICATION | Each INPUT LOT may be spread in one or more INPUT APPLICATIONs. | Each INPUT APPLICATION must use one and only one INPUT LOT. |
@@ -103,6 +117,7 @@ Two "must" sentences the database **cannot** enforce with keys alone (R1 and R6,
 | D12 | `v_plot_season` view for "which plots exist in a season". | A stored table plot x season. | The rule is derivable from plot dates; a stored table would need maintenance. |
 | D13 | The season of an input application is not stored. | A `season_id` column on `input_application`. | It is derivable from the date. |
 | D14 | SQLite, run with Python's standard library. | PostgreSQL (originally proposed). | Neither PostgreSQL nor a diagram renderer is installed on our machine and the team would need to install a server. SQLite runs anywhere. The cost: no exclusion constraints, so overlaps are enforced by triggers (problem 4 in the problems log). The SQL is standard apart from the triggers and date functions. |
+| D15 | Two views for history: `v_plot_ancestry` (every older plot whose land is in a plot) and `v_land_history` (owners, tenants, crops, inputs, water and soil of that land). | Write a recursive query again for every kind of history. | The story asks for the **full** history of a piece of land, not only its crops (Query 13). |
 
 ## 6. Where the rules are enforced
 
@@ -112,12 +127,15 @@ Two "must" sentences the database **cannot** enforce with keys alone (R1 and R6,
 | Every foreign key value exists | `PRAGMA foreign_keys = ON` and `REFERENCES` |
 | One tenant per plot per season | primary key `(plot_id, season_id)` |
 | A canal serves one plot per day | primary key `(canal_id, iso_year, iso_week, turn_day)` |
-| The same person does not own a plot twice at once | trigger `trg_ownership_no_overlap` |
-| Co-owner shares do not exceed 100% | trigger `trg_ownership_share_limit` |
-| Tenancy and crops are for plots that exist in that season | triggers `trg_*_plot_in_season` |
+| The same person does not own a plot twice at once | triggers `trg_ownership_no_overlap` and `..._upd` (insert and update) |
+| Co-owner shares do not exceed 100% | triggers `trg_ownership_share_limit` and `..._upd` |
+| Tenancy and crops are for plots that exist in that season | triggers `trg_*_plot_in_season` (insert and update); check C12 catches rows left behind if a plot's dates are changed later |
+| ISO week 53 only in years that have it | `CHECK` on `irrigation_turn` |
 | Dates are real dates in ISO format | `CHECK (col = date(col))` |
 | Areas add up in a split or merge | checks C1, C2 (cannot be a row constraint) |
 | Shares add up to exactly 100 | check C6 |
+
+Limits: the triggers watch the table being written, not `plot` or `season`; changing dates there is only caught afterwards by the checks.
 
 ## 7. Derivable columns: removed, or kept on purpose
 
@@ -130,6 +148,14 @@ Two "must" sentences the database **cannot** enforce with keys alone (R1 and R6,
 | Total rent | Not stored. |
 | Area of a child plot = sum of inbound transferred areas | **Kept on purpose** in `plot.area_m2` (you need the area for plots that have no lineage). Check C2 catches any disagreement. |
 | `plot.registered_on` of a child = event date, `plot.closed_on` of a parent = event date | **Kept on purpose** (lets a plot's life be read from one row). Check C3 catches any disagreement. |
+| `season.season_kind` (under assumption 8 it follows from the start date) | **Kept on purpose** as declared data: the calendar rule could change. |
+
+### Points that look odd, and why
+
+* **Is `season_kind` a transitive dependency?** Seasons do not overlap, so `start_date` is itself a candidate key. A dependency on a candidate key does not break 3NF.
+* **Child `area_m2` and `registered_on` are derivable: is it still 3NF?** 3NF looks at dependencies inside one table. This redundancy is between tables, kept on purpose and guarded by C2 and C3.
+* **Why is `plot.closed_on` exclusive but `ownership.end_date` inclusive?** `closed_on` is the event date, the same day the new plots start, so the old plot does not exist that day. `end_date` is the last day of ownership. It is a convention we chose and document; one convention for both would also work.
+* **Why were A1a and C1 harvested (31 March 2026) after they were closed (15 March 2026)?** Assumption 9: the season in progress stays on the old plot, including its harvest. That is why check C11 does not test crop dates.
 
 ## 8. Citations and tool use
 
@@ -137,4 +163,4 @@ See `docs/05-citations-and-ai-use.md`. In short: this repo was drafted with an A
 
 ## 9. The change-request drill
 
-The instructor will add one rule at the discussion. Three likely ones, with the answer to give **before touching the database**, are in `docs/06-change-request-drill.md`.
+The instructor will add one rule at the discussion. Likely ones, with the answer to give **before touching the database**, are in `docs/06-change-request-drill.md`.

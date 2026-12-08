@@ -82,7 +82,7 @@ docs/        01 solution document, 02 E-R diagrams, 03 relational model + normal
              04 problems log, 05 citations, 06 change-request drill, roles/ (6 study files, Egyptian Arabic)
 sql/         01_ddl.sql, 02_load_data.sql, 03_checks.sql, 04_queries.sql
 scripts/     gen_load_data.py (writes 02_load_data.sql), run_all.py (build, check, query, test)
-outputs/     saved results: query_results, checks, expected_vs_actual, constraint_tests, self-tests
+outputs/     saved results: query_results, checks, expected_vs_actual, constraint_tests, self-tests, run_log
 ```
 
 ## 6. Status and milestones
@@ -101,18 +101,18 @@ No deadline is given in the docx; confirm the real date and back-plan from it.
 
 ## 7. Checklist
 
-- [ ] 10+ client questions with assumptions
-- [ ] Entity definitions (instance, what distinguishes instances)
-- [ ] Every relationship as two sentences
-- [ ] Design decisions with rejected alternatives
-- [ ] Conceptual E-R diagram
-- [ ] Logical model in 3NF, PK/FK marked
-- [ ] Normalization of 2+ raw forms
-- [ ] Runnable DDL with keys and constraints
-- [ ] Sample data, 15+ rows in main tables, awkward cases
-- [ ] 8+ queries including the 3 required, with results
-- [ ] Load scripts and saved outputs
-- [ ] Problems log, 5+ entries
-- [ ] Citations for anything from tools, books or classmates
+- [x] 10+ client questions with assumptions
+- [x] Entity definitions (instance, what distinguishes instances)
+- [x] Every relationship as two sentences
+- [x] Design decisions with rejected alternatives
+- [x] Conceptual E-R diagram
+- [x] Logical model in 3NF, PK/FK marked
+- [x] Normalization of 2+ raw forms
+- [x] Runnable DDL with keys and constraints
+- [x] Sample data, 15+ rows in main tables, awkward cases
+- [x] 8+ queries including the 3 required, with results
+- [x] Load scripts and saved outputs
+- [ ] Problems log, 5+ entries (draft entries exist; each member still adds their own)
+- [x] Citations for anything from tools, books or classmates
 - [ ] Everyone can explain the whole model
 - [ ] Mock change-request drill done

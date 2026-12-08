@@ -84,3 +84,12 @@ UNION ALL
 SELECT 'application ' || p.plot_code, a.applied_on
 FROM input_application a JOIN plot p USING (plot_id)
 WHERE a.applied_on < p.registered_on OR (p.closed_on IS NOT NULL AND a.applied_on >= p.closed_on);
+
+-- @CHECK C12 every tenancy, plan and actual crop is for a plot that exists in that season
+-- (the triggers guard these rows, but a later change of plot or season dates would not)
+SELECT x.kind, p.plot_code, s.season_name
+FROM (SELECT 'tenancy' AS kind, plot_id, season_id FROM tenancy
+      UNION ALL SELECT 'crop plan', plot_id, season_id FROM crop_plan
+      UNION ALL SELECT 'actual crop', plot_id, season_id FROM actual_crop) x
+JOIN plot p USING (plot_id) JOIN season s USING (season_id)
+WHERE NOT EXISTS (SELECT 1 FROM v_plot_season v WHERE v.plot_id = x.plot_id AND v.season_id = x.season_id);

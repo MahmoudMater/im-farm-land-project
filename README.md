@@ -8,13 +8,13 @@ Team project for the Information Modelling course: an E-R model, 3NF relational 
 python3 scripts/run_all.py      # needs only Python 3
 ```
 
-It rebuilds `build/farm.db` from scratch, runs the 11 data-quality checks and the 12 queries, compares the three required queries with hand-written expected answers, tries 14 bad inserts that must be rejected, and writes everything to `outputs/`. Expected final line: `ALL GOOD`.
+It rebuilds `build/farm.db` from scratch, runs the 12 data-quality checks and the 14 queries, compares results with the expected answers stored in the script, tries 20 bad inserts and updates that must be rejected (and some legal ones that must be accepted), and writes everything to `outputs/`. Expected final line: `ALL GOOD`.
 
 ## E-R diagram
 
 ![Logical E-R diagram](docs/images/er-logical.png)
 
-Conceptual version: [docs/images/er-conceptual.png](docs/images/er-conceptual.png). Lineage of the sample plots: [docs/images/lineage.png](docs/images/lineage.png). Source code of all three (Mermaid) and the explanation: [docs/02-er-diagrams.md](docs/02-er-diagrams.md).
+Conceptual version: [docs/images/er-conceptual.png](docs/images/er-conceptual.png). Resolved version: [docs/images/er-resolved.png](docs/images/er-resolved.png). Lineage of the sample plots: [docs/images/lineage.png](docs/images/lineage.png). Source code of all four (Mermaid) and the explanation: [docs/02-er-diagrams.md](docs/02-er-diagrams.md).
 
 ## Where things are
 

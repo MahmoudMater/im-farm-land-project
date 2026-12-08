@@ -37,7 +37,7 @@ Four domain roles plus two shared roles. Names are left blank for the team to fi
 
 ## 5. Queries & Data
 - **Owns:** sample data (15+ rows in main tables, including awkward cases), load scripts, 8+ queries (the 3 required plus 5 more), saved outputs.
-- **Deliverables:** `sql/load_data.sql`, `sql/queries.sql`, `outputs/` results, check that every query is correct on the data.
+- **Deliverables:** `sql/02_load_data.sql`, `sql/04_queries.sql`, `outputs/` results, check that every query is correct on the data.
 - **Works with everyone:** needs each domain owner's tables early; proposes extra queries (for example yield per crop per plot lineage, soil tests before and after a split).
 - **Discussion prep:** explain any query alone and say what data would break it.
 

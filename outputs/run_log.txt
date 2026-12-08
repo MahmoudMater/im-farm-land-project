@@ -1,0 +1,60 @@
+run at 2026-12-08T13:47:59, SQLite 3.46.1
+Database built: build/farm.db
+Row counts: {'actual_crop': 72, 'canal': 5, 'crop': 12, 'crop_plan': 73, 'input_application': 109, 'input_lot': 18, 'input_product': 7, 'irrigation_turn': 37, 'land_event': 8, 'ownership': 28, 'person': 20, 'plot': 27, 'plot_lineage': 19, 'season': 6, 'soil_sample': 25, 'tenancy': 54}
+[PASS] C1: every parent plot is fully used: sum of transferred area = parent area
+[PASS] C2: every child plot is fully explained: inbound transferred area = child area
+[PASS] C3: a parent plot is closed on the event date; a child plot is registered on it
+[PASS] C4: every closed plot is the parent in some land event
+[PASS] C5: every plot created by an event has an owner from its registration date
+[PASS] C6: owners' shares add up to 100% on every date an ownership row starts
+[PASS] C7: no gap in ownership: a plot has an owner on its first day and on the day before it closes
+[PASS] C8: every crop plan has an actual crop or is flagged in the fallow list (expected: only C2 / Summer 2025)
+[PASS] C9: crop plans exist for every plot-season (no plot-season without a plan)
+[PASS] C10: inputs are applied after the lot was received
+[PASS] C11: a plot is only irrigated, sampled or treated while it exists
+[PASS] C12: every tenancy, plan and actual crop is for a plot that exists in that season
+[PASS] Q1a  expected 6 row(s), got 6
+[PASS] Q1b  expected 11 row(s), got 11
+[PASS] Q1c  expected 4 row(s), got 4
+[PASS] Q1d  expected 5 row(s), got 5
+[PASS] Q2a  expected 4 row(s), got 4
+[PASS] Q2b  expected 2 row(s), got 2
+[PASS] Q2c  expected 0 row(s), got 0
+[PASS] Q3  expected 7 row(s), got 7
+[PASS] Q4  expected 1 row(s), got 1
+[PASS] Q6  expected 4 row(s), got 4
+[PASS] Q7  expected 5 row(s), got 5
+[PASS] Q14  expected 1 row(s), got 1
+[PASS] Q10  expected 1 row(s), got 1
+[PASS] Q11  expected 1 row(s), got 1
+[PASS] Q1a attributable yields of the first three rows: [564, 800, 408]
+[PASS] Q13 history entries per kind: {'crop': 6, 'input': 6, 'irrigation': 5, 'owner': 3, 'soil': 4, 'tenant': 6}
+[PASS] check C11 self-test
+[PASS] foreign key: input lot that does not exist
+[PASS] primary key: second tenant for the same plot and season
+[PASS] trigger: co-owner shares on one plot exceed 100%
+[PASS] trigger on UPDATE: co-owner shares raised to 140%
+[PASS] trigger: tenancy for a plot that does not exist in that season (A1 was closed in 2024)
+[PASS] trigger on UPDATE: move a tenancy of the closed plot A1 to a later season
+[PASS] trigger on UPDATE: move an actual crop to a plot that does not exist then
+[PASS] trigger: crop plan for a plot that does not exist yet (AC in Winter 2025-26)
+[PASS] check: impossible date 30 February
+[PASS] check: plot area must be positive
+[PASS] check: a plot cannot be its own parent
+[PASS] check: soil pH outside 0-14
+[PASS] check: harvest before sowing
+[PASS] check: week 53 in a year that has only 52 weeks (2025)
+[PASS] primary key: a canal gives two plots the same day in the same week
+[PASS] check: season ends before it starts
+[PASS] unique: two plots with the same code
+[PASS] trigger: the same person owns the same plot twice at once (shares alone are fine)
+[PASS] legal data: an earlier, separate period for the same person is accepted
+[PASS] trigger on UPDATE: stretching that period into the next one is rejected
+[PASS] trigger: a third owner with 41% over both periods is too much
+[PASS] legal data: a third owner with 40% over both periods is accepted
+[PASS] setup: a canal for the week test
+[PASS] legal data: a turn in week 53 of 2026 is accepted
+[PASS] check C12 reports rows after a plot date is changed
+[PASS] diamond self-test: P0 -> (X, Y) -> M. P0 must appear once with share 1.0
+
+ALL GOOD
