@@ -16,7 +16,7 @@ Project rule 2: at the discussion the instructor adds one new business rule. The
 
 * **Breaks:** assumption 10 (one crop per plot per season), decision D9.
 * **Entity classes:** CROP PLAN and ACTUAL CROP change their definition: one instance is now "one crop on one plot in one season", distinguished by plot + season + crop. Nothing else changes: PLOT, SEASON, CROP, TENANCY are untouched.
-* **Relationships:** R9 and R12 keep their words ("each PLOT may have one or more ..."), but the *one or more* is now really used. No new relationship.
+* **Relationships:** R9 and R12 keep their words ("each PLOT may be planned through / may carry one or more ..."), but the *one or more* is now really used. No new relationship.
 * **Tables:** `crop_plan` and `actual_crop`: primary key changes from `(plot_id, season_id)` to `(plot_id, season_id, crop_id)`. A new column `area_share_pct` (how much of the plot each crop covers) is needed, with a check that the shares of one plot-season add up to at most 100. The `trg_*_plot_in_season` triggers (insert and update) must be created again on the new tables.
 * **Queries:** Q1 (more rows per season), Q5 (yield per m2 must use the covered area, not the whole plot), Q6 (plan vs actual is now per crop), Q11 and check C8/C9 (compare per crop).
 * **Data:** every existing row gets `area_share_pct = 100`.

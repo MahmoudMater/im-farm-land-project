@@ -107,7 +107,7 @@ erDiagram
         int season_id PK
         text season_name "unique"
         text season_kind
-        date start_date
+        date start_date "unique"
         date end_date
     }
     TENANCY {

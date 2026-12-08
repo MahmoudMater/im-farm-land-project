@@ -48,5 +48,13 @@
    accepted
 [PASS] legal data: a turn in week 53 of 2026 is accepted
    accepted
+[PASS] legal data on UPDATE: close an owner's period (totals are exactly 100)
+   accepted
+[PASS] legal data on UPDATE: change only the rent of a tenancy
+   accepted
+[PASS] legal data on UPDATE: change the planned crop
+   accepted
+[PASS] legal data on UPDATE: correct a yield
+   accepted
 [PASS] check C12 reports rows after a plot date is changed
    9 rows reported

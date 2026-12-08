@@ -52,7 +52,7 @@
 | مالك من أول يوم تسجيل قطعة جديدة | كل القطع الجداد (check C5) |
 
 ### ليه في generator؟
-250 صف من غير غلط نسخ. الـ generator فيه `assert` بيتأكد إن الحدوتة بتطابق قاعدة الموسم (لو غيّرت تاريخ حدث وبقت قطعة في موسم غلط، الـ generator يفشل). **الملف اللي بيتسلّم هو الـ `.sql`**: INSERTs عادية بتتقري.
+مئات الصفوف من غير غلط نسخ. الـ generator فيه `assert` بيتأكد إن الحدوتة بتطابق قاعدة الموسم (لو غيّرت تاريخ حدث وبقت قطعة في موسم غلط، الـ generator يفشل). **الملف اللي بيتسلّم هو الـ `.sql`**: INSERTs عادية بتتقري.
 
 ## 3. الـ 14 query
 
@@ -91,6 +91,7 @@ foreign key (مستأجر مش موجود)، primary key (مستأجرين لن�
 
 - **diamond** (Role 1) في `outputs/diamond_selftest.txt`.
 - **C11** على داتا غلط (Role 4) في `outputs/checks_selftest.txt`.
+- **C12** (Role 3): بنغيّر تاريخ قطعة ونتأكد إن الـ check بيبلّغ (في `outputs/constraint_tests.txt`).
 
 ## 7. الـ outputs (Input/Output & Logging = درجة)
 

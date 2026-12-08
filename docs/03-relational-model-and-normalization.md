@@ -11,7 +11,7 @@ Names are the exact table and column names of `sql/01_ddl.sql` (in the normaliza
 - LAND_EVENT (<ins>event_id</ins>, event_date, event_reason, deed_ref) — deed_ref is unique
 - PLOT_LINEAGE (<ins>event_id</ins>\*, <ins>parent_plot_id</ins>\*, <ins>child_plot_id</ins>\*, area_m2_transferred)
 - OWNERSHIP (<ins>plot_id</ins>\*, <ins>person_id</ins>\*, <ins>start_date</ins>, end_date, share_pct)
-- SEASON (<ins>season_id</ins>, season_name, season_kind, start_date, end_date) — season_name is unique
+- SEASON (<ins>season_id</ins>, season_name, season_kind, start_date, end_date) — season_name and start_date are each unique
 - TENANCY (<ins>plot_id</ins>\*, <ins>season_id</ins>\*, tenant_id\*, rent_egp) — tenant_id points to PERSON
 - CROP (<ins>crop_id</ins>, crop_name) — crop_name is unique
 - CROP_PLAN (<ins>plot_id</ins>\*, <ins>season_id</ins>\*, crop_id\*)
@@ -85,7 +85,7 @@ Season Id                        → Season Name, Start Date, End Date
 Plot Id                          → Plot Code, Plot Area
 (Season Id, Plot Id)             → Tenant Id, Rent, Planned Crop, Actual Crop, Sown On, Harvested On, Yield
 Tenant Id                        → Tenant Name, Tenant Phone
-Lot Id                           → Lot Code, Product Name, Supplier, Received On
+Lot Code (= Lot Id)              → Product Name, Supplier, Received On
 Product Name                     → Product Kind
 (Plot Id, Lot Id, Applied On)    → Quantity
 ```

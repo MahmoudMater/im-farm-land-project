@@ -254,6 +254,18 @@ expect(own, "setup: a canal for the week test",
 expect(own, "legal data: a turn in week 53 of 2026 is accepted",
        "INSERT INTO irrigation_turn VALUES (1,2026,53,1,1,4)", None)
 
+expect(own, "legal data on UPDATE: close an owner's period (totals are exactly 100)",
+       "UPDATE ownership SET end_date='2030-12-31' WHERE person_id=3", None)
+for title, stmt in [
+    ("legal data on UPDATE: change only the rent of a tenancy", "UPDATE tenancy SET rent_egp = rent_egp + 100 WHERE plot_id = 1 AND season_id = 1"),
+    ("legal data on UPDATE: change the planned crop", "UPDATE crop_plan SET crop_id = 2 WHERE plot_id = 1 AND season_id = 1"),
+    ("legal data on UPDATE: correct a yield", "UPDATE actual_crop SET yield_kg = 2400 WHERE plot_id = 1 AND season_id = 1"),
+]:
+    con.execute("SAVEPOINT t")
+    expect(con, title, stmt, None)
+    con.execute("ROLLBACK TO t")
+    con.execute("RELEASE t")
+
 # test the test: check C12 must report rows left behind by a change of plot dates
 c12 = [sql for n, _, sql in split_blocks((SQL / "03_checks.sql").read_text(encoding="utf-8"), "CHECK") if n == "C12"][0]
 con.execute("SAVEPOINT t")

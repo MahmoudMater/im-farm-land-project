@@ -53,4 +53,4 @@ Four domain roles plus two shared roles. Names are left blank for the team to fi
 
 ## Study files
 
-Each role has a study file in `docs/roles/` (Egyptian Arabic) that explains what that role built, with the reasoning, the queries, likely discussion questions with answers, and a worked change request.
+Each role has a study file in `docs/roles/` (Egyptian Arabic) that explains the part that role is responsible for, with the reasoning, the queries, likely discussion questions with answers, and a worked change request.
