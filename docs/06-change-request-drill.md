@@ -16,8 +16,8 @@ Project rule 2: at the discussion the instructor adds one new business rule. The
 
 * **Breaks:** assumption 10 (one crop per plot per season), decision D9.
 * **Entity classes:** CROP PLAN and ACTUAL CROP change their definition: one instance is now "one crop on one plot in one season", distinguished by plot + season + crop. Nothing else changes: PLOT, SEASON, CROP, TENANCY are untouched.
-* **Relationships:** R9 and R12 keep their words ("each PLOT may have one or more ..."), but the *one or more* is now really used. No new relationship.
-* **Tables:** `crop_plan` and `actual_crop`: primary key changes from `(plot_id, season_id)` to `(plot_id, season_id, crop_id)`. A new column `area_share_pct` (how much of the plot each crop covers) is needed, with a check that the shares of one plot-season add up to at most 100. The trigger `trg_plan_plot_in_season` and its twin stay.
+* **Relationships:** R9 and R12 keep their words ("each PLOT may be planned through / may carry one or more ..."), but the *one or more* is now really used. No new relationship.
+* **Tables:** `crop_plan` and `actual_crop`: primary key changes from `(plot_id, season_id)` to `(plot_id, season_id, crop_id)`. A new column `area_share_pct` (how much of the plot each crop covers) is needed, with a check that the shares of one plot-season add up to at most 100. The `trg_*_plot_in_season` triggers (insert and update) must be created again on the new tables.
 * **Queries:** Q1 (more rows per season), Q5 (yield per m2 must use the covered area, not the whole plot), Q6 (plan vs actual is now per crop), Q11 and check C8/C9 (compare per crop).
 * **Data:** every existing row gets `area_share_pct = 100`.
 * **Why it is not worse:** the plan and the actual crop were already separate tables, and the key is the only thing that moves.
@@ -47,7 +47,7 @@ INSERT INTO actual_crop SELECT plot_id, season_id, crop_id, 100, sown_on, harves
 * **Breaks:** assumption 7, decision D7 (the rejected alternative becomes the answer).
 * **Entity classes:** TENANCY changes: one instance is "one tenant's rental of one plot for a period"; distinguished by plot + start date. SEASON is no longer part of its key; SEASON is only related to crops now.
 * **Relationships:** R4 (SEASON - TENANCY) **disappears**.
-* **Tables:** `tenancy` loses `season_id`, gains `start_date`, `end_date`; same overlap trigger as `ownership` (copy `trg_ownership_no_overlap`). The trigger `trg_tenancy_plot_in_season` is removed.
+* **Tables:** `tenancy` loses `season_id`, gains `start_date`, `end_date`; same overlap trigger as `ownership` (copy `trg_ownership_no_overlap` and `..._upd`). The `trg_tenancy_plot_in_season` triggers are removed, and check C12 changes.
 * **Queries:** Q3 must define "in the same season" as "the two rentals overlap the same season dates", Q12 splits rent over seasons, check C9 is unaffected.
 
 ## Worked example 4: "A canal can give water to two plots at the same time on one day (shared turn)"
@@ -58,6 +58,23 @@ INSERT INTO actual_crop SELECT plot_id, season_id, crop_id, 100, sown_on, harves
 * **Tables:** `irrigation_turn` primary key adds `plot_id`; `hours_allotted` stays; a check that all hours of one canal day add up to at most 24. Nothing else changes.
 * **Queries:** Q2 (unchanged), Q10 (unchanged).
 
+## Worked example 5: "Co-owners have shares" (and shares are fractions)
+
+* **First say:** co-ownership with percentage shares is **already** in the model (assumption 5, `ownership.share_pct`, plot A1b2). Nothing to change for that.
+* **The likely follow-up:** inheritance shares such as 1/3 or 1/6. `share_pct` is a whole number, so three equal heirs cannot be stored exactly. This is a real limit.
+* **Entity classes and relationships:** unchanged.
+* **Tables:** replace `share_pct` with `share_parts` out of a fixed total (for example 24ths, or numerator and denominator); the two share triggers and check C6 compare with the total instead of 100.
+* **Queries:** Q12 divides by the total. **Data:** convert each percentage.
+
+## Worked example 6: "A tenant may sub-let the plot to another farmer"
+
+* **Breaks:** assumption 6 (one tenant per plot per season) in the sense of who actually farms it.
+* **Entity classes:** new SUBLEASE: one instance is "a tenant passing one rented plot to another person for one season". TENANCY is unchanged.
+* **Relationships:** Each TENANCY may be sub-let through one SUBLEASE; each SUBLEASE must be of one and only one TENANCY. Each PERSON may be the sub-tenant in one or more SUBLEASEs.
+* **Tables:** `sublease (plot_id*, season_id*, subtenant_id*, rent_egp)`, primary key `(plot_id, season_id)`, composite foreign key to `tenancy`; a trigger so the sub-tenant is not the tenant. Sub-letting part of a plot would add `area_m2`.
+* **Queries:** decide with the client whom Q3 counts as "renting from the owner" (we would say the tenant).
+* **Data:** no existing row changes.
+
 ## Questions the instructor may also ask about the model (short answers)
 
 * *Why can a plot not just be edited?* Because Query 1 needs the old plots (decision D1).
@@ -65,3 +82,4 @@ INSERT INTO actual_crop SELECT plot_id, season_id, crop_id, 100, sown_on, harves
 * *Why no `event_type`?* Derivable (D4, section 7 of the solution document).
 * *What if a plot is split in the middle of a season?* Assumption 9, view `v_plot_season`.
 * *Where is "who was the owner of this land in 2024" if the plot has since been merged?* Follow the lineage to the old plot and read `ownership` there.
+* *Is `season_kind` a transitive dependency? Why inclusive and exclusive end dates? Why a harvest after the plot was closed?* See section 7 of the solution document.

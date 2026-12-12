@@ -11,7 +11,7 @@ Names are the exact table and column names of `sql/01_ddl.sql` (in the normaliza
 - LAND_EVENT (<ins>event_id</ins>, event_date, event_reason, deed_ref) — deed_ref is unique
 - PLOT_LINEAGE (<ins>event_id</ins>\*, <ins>parent_plot_id</ins>\*, <ins>child_plot_id</ins>\*, area_m2_transferred)
 - OWNERSHIP (<ins>plot_id</ins>\*, <ins>person_id</ins>\*, <ins>start_date</ins>, end_date, share_pct)
-- SEASON (<ins>season_id</ins>, season_name, season_kind, start_date, end_date) — season_name is unique
+- SEASON (<ins>season_id</ins>, season_name, season_kind, start_date, end_date) — season_name and start_date are each unique
 - TENANCY (<ins>plot_id</ins>\*, <ins>season_id</ins>\*, tenant_id\*, rent_egp) — tenant_id points to PERSON
 - CROP (<ins>crop_id</ins>, crop_name) — crop_name is unique
 - CROP_PLAN (<ins>plot_id</ins>\*, <ins>season_id</ins>\*, crop_id\*)
@@ -39,6 +39,29 @@ Foreign keys in words:
 
 Why it is in 3NF (the key, the whole key, and nothing but the key): every non-key column is told by the whole primary key and by nothing else. Candidate keys are allowed to tell other columns, so Plot Code, Lot Code and National Id do not break 3NF.
 
+### Functional dependencies of the final tables
+
+`X → Y` means: one value of X goes with exactly one value of Y.
+
+| Table | Functional dependencies (every left side is a candidate key) |
+|---|---|
+| PERSON | person_id → full_name, phone, national_id; national_id (when known) → person_id |
+| PLOT | plot_id → plot_code, area_m2, registered_on, closed_on; plot_code → plot_id |
+| LAND_EVENT | event_id → event_date, event_reason, deed_ref; deed_ref (when known) → event_id |
+| PLOT_LINEAGE | (event_id, parent_plot_id, child_plot_id) → area_m2_transferred |
+| OWNERSHIP | (plot_id, person_id, start_date) → end_date, share_pct |
+| SEASON | season_id → season_name, season_kind, start_date, end_date; season_name → season_id; start_date → season_id |
+| TENANCY | (plot_id, season_id) → tenant_id, rent_egp |
+| CROP | crop_id → crop_name; crop_name → crop_id |
+| CROP_PLAN | (plot_id, season_id) → crop_id |
+| ACTUAL_CROP | (plot_id, season_id) → crop_id, sown_on, harvested_on, yield_kg |
+| INPUT_PRODUCT | product_id → product_name, product_kind; product_name → product_id |
+| INPUT_LOT | lot_id → lot_code, product_id, supplier_name, received_on; lot_code → lot_id |
+| INPUT_APPLICATION | (plot_id, lot_id, applied_on) → quantity_kg |
+| CANAL | canal_id → canal_name, max_flow_l_s; canal_name → canal_id |
+| IRRIGATION_TURN | (canal_id, iso_year, iso_week, turn_day) → plot_id, hours_allotted |
+| SOIL_SAMPLE | sample_id → plot_id, sampled_on, ph, salinity_ds_m, organic_matter_pct; (plot_id, sampled_on) → sample_id |
+
 ## 2. Normalization of raw form 1: the season record sheet
 
 The cooperative's clerk fills one sheet per season listing, for each plot, the tenant, the planned and actual crop and the inputs spread.
@@ -54,6 +77,18 @@ SEASON SHEET (Season Name, Start Date, End Date,
 ```
 
 Business rules read from the story: one season name = one start and end. One plot code = one area. A plot has one tenant, one planned crop and at most one actual crop per season (assumptions 6 and 10). One tenant id = one name and one phone. One lot code = one product, supplier and received date. One product name = one kind. A lot can be applied to a plot on several dates.
+
+### Functional dependencies of the form (after inventing identifiers)
+
+```
+Season Id                        → Season Name, Start Date, End Date
+Plot Id                          → Plot Code, Plot Area
+(Season Id, Plot Id)             → Tenant Id, Rent, Planned Crop, Actual Crop, Sown On, Harvested On, Yield
+Tenant Id                        → Tenant Name, Tenant Phone
+Lot Code (= Lot Id)              → Product Name, Supplier, Received On
+Product Name                     → Product Kind
+(Plot Id, Lot Id, Applied On)    → Quantity
+```
 
 ### Tidy up (before 1NF)
 
@@ -89,12 +124,13 @@ APPLICATION    (Plot Id*, Lot Id*, Applied On, Quantity)
 ### 3NF: remove transitive dependencies (a non-key column that tells another non-key column)
 
 * In PLOT SEASON: Tenant Name and Tenant Phone depend on **Tenant Id**, which is not the key -> move to PERSON.
-* In PLOT SEASON: Planned Crop and Actual Crop are names; a crop name tells nothing else here, but the same crop would be spelled in two columns and many rows. Introduce CROP (Crop Id, Crop Name) and store Crop Id*.
 * In INPUT LOT: Product Kind depends on **Product Name**, a non-key column -> move to INPUT PRODUCT (Product Id, Product Name, Product Kind).
 
-### Design choice (not forced by normalization)
+### Design choices (not forced by normalization)
 
-PLOT SEASON now contains three groups of columns that all have the same key: the **tenancy** (Tenant Id, Rent), the **plan** (Planned Crop) and the **actual crop** (Sown On, Harvested On, Yield, Actual Crop). They are all in 3NF in one table. We split them anyway (decision D8 in the solution document): tenancy exists only when the plot is rented, a plan exists only when someone planned, an actual crop only when something was sown. In one table the optional groups would be NULL together, and the plan and the actual crop are different facts.
+**CROP.** Planned Crop and Actual Crop are only names; no other column depends on them, so 3NF does not ask for a CROP table. We invent an identifier (the tidy-up step) so a crop is spelled once, and store Crop Id*.
+
+**Splitting PLOT SEASON.** PLOT SEASON now contains three groups of columns that all have the same key: the **tenancy** (Tenant Id, Rent), the **plan** (Planned Crop) and the **actual crop** (Sown On, Harvested On, Yield, Actual Crop). They are all in 3NF in one table. We split them anyway (decision D8 in the solution document): tenancy exists only when the plot is rented, a plan exists only when someone planned, an actual crop only when something was sown. In one table the optional groups would be NULL together, and the plan and the actual crop are different facts.
 
 ### Result: the final tables from this form
 
@@ -126,6 +162,14 @@ CANAL TURN SHEET (Canal Name, Max Flow, Year, Week,
 ```
 
 Rules: one canal name = one maximum flow. A canal gives water to **one plot per day**. A plot can appear on the sheets of two canals in the same week, and could even get two days from the same canal. One plot code = one area.
+
+### Functional dependencies of the form (after inventing identifiers)
+
+```
+Canal Id                            → Canal Name, Max Flow
+Plot Id                             → Plot Code, Plot Area
+(Canal Id, Year, Week, Turn Day)    → Plot Id, Hours
+```
 
 ### Tidy up
 

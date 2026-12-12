@@ -1,10 +1,16 @@
 [PASS] Q1a  expected 6 row(s), got 6
 [PASS] Q1b  expected 11 row(s), got 11
+[PASS] Q1c  expected 4 row(s), got 4
+[PASS] Q1d  expected 5 row(s), got 5
 [PASS] Q2a  expected 4 row(s), got 4
 [PASS] Q2b  expected 2 row(s), got 2
 [PASS] Q2c  expected 0 row(s), got 0
 [PASS] Q3  expected 7 row(s), got 7
 [PASS] Q4  expected 1 row(s), got 1
 [PASS] Q6  expected 4 row(s), got 4
+[PASS] Q7  expected 5 row(s), got 5
+[PASS] Q14  expected 1 row(s), got 1
 [PASS] Q10  expected 1 row(s), got 1
 [PASS] Q11  expected 1 row(s), got 1
+[PASS] Q1a attributable yields of the first three rows: [564, 800, 408]
+[PASS] Q13 history entries per kind: {'crop': 6, 'input': 6, 'irrigation': 5, 'owner': 3, 'soil': 4, 'tenant': 6}

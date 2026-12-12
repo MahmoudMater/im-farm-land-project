@@ -1,17 +1,21 @@
-[PASS] foreign key: tenant that does not exist
-   rejected: UNIQUE constraint failed: tenancy.plot_id, tenancy.season_id
+[PASS] foreign key: input lot that does not exist
+   rejected: FOREIGN KEY constraint failed
 [PASS] primary key: second tenant for the same plot and season
    rejected: UNIQUE constraint failed: tenancy.plot_id, tenancy.season_id
-[PASS] trigger: same person owns the same plot in overlapping periods
-   rejected: co-owner shares on one plot would exceed 100%
 [PASS] trigger: co-owner shares on one plot exceed 100%
-   rejected: co-owner shares on one plot would exceed 100%
+   rejected: co-owner shares on one plot would exceed 100% on some date
+[PASS] trigger on UPDATE: co-owner shares raised to 140%
+   rejected: co-owner shares on one plot would exceed 100% on some date
 [PASS] trigger: tenancy for a plot that does not exist in that season (A1 was closed in 2024)
+   rejected: plot does not exist in this season
+[PASS] trigger on UPDATE: move a tenancy of the closed plot A1 to a later season
+   rejected: plot does not exist in this season
+[PASS] trigger on UPDATE: move an actual crop to a plot that does not exist then
    rejected: plot does not exist in this season
 [PASS] trigger: crop plan for a plot that does not exist yet (AC in Winter 2025-26)
    rejected: plot does not exist in this season
 [PASS] check: impossible date 30 February
-   rejected: CHECK constraint failed: registered_on = date(registered_on)
+   rejected: CHECK constraint failed: registered_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND registered_on = COALESCE(date(julianday(registered_on)), '')
 [PASS] check: plot area must be positive
    rejected: CHECK constraint failed: area_m2 > 0
 [PASS] check: a plot cannot be its own parent
@@ -20,10 +24,37 @@
    rejected: CHECK constraint failed: ph BETWEEN 0 AND 14
 [PASS] check: harvest before sowing
    rejected: CHECK constraint failed: harvested_on IS NULL OR harvested_on >= sown_on
+[PASS] check: week 53 in a year that has only 52 weeks (2025)
+   rejected: CHECK constraint failed: iso_week <= 52
+           OR strftime('%w', iso_year || '-01-01') = '4'
+           OR strftime('%w', iso_year || '-12-31') = '4'
 [PASS] primary key: a canal gives two plots the same day in the same week
    rejected: UNIQUE constraint failed: irrigation_turn.canal_id, irrigation_turn.iso_year, irrigation_turn.iso_week, irrigation_turn.turn_day
 [PASS] check: season ends before it starts
    rejected: CHECK constraint failed: end_date > start_date
 [PASS] unique: two plots with the same code
    rejected: UNIQUE constraint failed: plot.plot_code
-[PASS] control: A1b2 is already 100% owned, so +1% is rejected (co-owner shares on one plot would exceed 100%)
+[PASS] trigger: the same person owns the same plot twice at once (shares alone are fine)
+   rejected: ownership periods of one person on one plot must not overlap
+[PASS] legal data: an earlier, separate period for the same person is accepted
+   accepted
+[PASS] trigger on UPDATE: stretching that period into the next one is rejected
+   rejected: ownership periods of one person on one plot must not overlap
+[PASS] trigger: a third owner with 41% over both periods is too much
+   rejected: co-owner shares on one plot would exceed 100% on some date
+[PASS] legal data: a third owner with 40% over both periods is accepted
+   accepted
+[PASS] setup: a canal for the week test
+   accepted
+[PASS] legal data: a turn in week 53 of 2026 is accepted
+   accepted
+[PASS] legal data on UPDATE: close an owner's period (totals are exactly 100)
+   accepted
+[PASS] legal data on UPDATE: change only the rent of a tenancy
+   accepted
+[PASS] legal data on UPDATE: change the planned crop
+   accepted
+[PASS] legal data on UPDATE: correct a yield
+   accepted
+[PASS] check C12 reports rows after a plot date is changed
+   9 rows reported

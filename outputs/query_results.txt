@@ -1,31 +1,50 @@
-Row counts after loading: {'actual_crop': 55, 'canal': 4, 'crop': 12, 'crop_plan': 56, 'input_application': 83, 'input_lot': 18, 'input_product': 7, 'irrigation_turn': 37, 'land_event': 4, 'ownership': 16, 'person': 16, 'plot': 15, 'plot_lineage': 8, 'season': 6, 'soil_sample': 21, 'tenancy': 54}
+Row counts after loading: {'actual_crop': 72, 'canal': 5, 'crop': 12, 'crop_plan': 73, 'input_application': 109, 'input_lot': 18, 'input_product': 7, 'irrigation_turn': 37, 'land_event': 8, 'ownership': 28, 'person': 20, 'plot': 27, 'plot_lineage': 19, 'season': 6, 'soil_sample': 25, 'tenancy': 54}
 
 === Q1a: REQUIRED. Crop history of the land that is now plot A1b1, including before it was split.
-season_name    | grown_on_plot | generations_back | share_of_plot | crop_name  | yield_kg
----------------+---------------+------------------+---------------+------------+---------
-Winter 2023-24 | A1            | 2                | 1.0           | Wheat      | 2369    
-Summer 2024    | A1            | 2                | 1.0           | Maize      | 3360    
-Winter 2024-25 | A1b           | 1                | 1.0           | Faba Beans | 694     
-Summer 2025    | A1b           | 1                | 1.0           | Sesame     | 294     
-Winter 2025-26 | A1b1          | 0                | 1.0           | Wheat      | 636     
-Summer 2026    | A1b1          | 0                | 1.0           | Maize      | 752     
+season_name    | grown_on_plot | generations_back | share_of_plot | crop_name  | yield_whole_source_kg | share_of_source | yield_for_this_land_kg
+---------------+---------------+------------------+---------------+------------+-----------------------+-----------------+-----------------------
+Winter 2023-24 | A1            | 2                | 1.0           | Wheat      | 2369                  | 0.238           | 564                   
+Summer 2024    | A1            | 2                | 1.0           | Maize      | 3360                  | 0.238           | 800                   
+Winter 2024-25 | A1b           | 1                | 1.0           | Faba Beans | 694                   | 0.588           | 408                   
+Summer 2025    | A1b           | 1                | 1.0           | Sesame     | 294                   | 0.588           | 173                   
+Winter 2025-26 | A1b1          | 0                | 1.0           | Wheat      | 636                   | 1.0             | 636                   
+Summer 2026    | A1b1          | 0                | 1.0           | Maize      | 752                   | 1.0             | 752                   
 (6 rows)
 
-=== Q1b: REQUIRED (second example: a plot made by merging a split-off part with another plot)
-season_name    | grown_on_plot | generations_back | share_of_plot | crop_name      | yield_kg
----------------+---------------+------------------+---------------+----------------+---------
-Winter 2023-24 | A1            | 2                | 0.455         | Wheat          | 2369    
-Winter 2023-24 | C1            | 1                | 0.545         | Potato         | 12144   
-Summer 2024    | A1            | 2                | 0.455         | Maize          | 3360    
-Summer 2024    | C1            | 1                | 0.545         | Cotton         | 882     
-Winter 2024-25 | A1a           | 1                | 0.455         | Berseem Clover | 13250   
-Winter 2024-25 | C1            | 1                | 0.545         | Wheat          | 1872    
-Summer 2025    | A1a           | 1                | 0.455         | Maize          | 1880    
-Summer 2025    | C1            | 1                | 0.545         | Cotton         | 828     
-Winter 2025-26 | A1a           | 1                | 0.455         | Wheat          | 1500    
-Winter 2025-26 | C1            | 1                | 0.545         | Berseem Clover | 14700   
-Summer 2026    | AC            | 0                | 1.0           | Cotton         | 1716    
+=== Q1b: REQUIRED (a split-off part later merged with another plot)
+season_name    | grown_on_plot | generations_back | share_of_plot | crop_name      | yield_whole_source_kg | share_of_source | yield_for_this_land_kg
+---------------+---------------+------------------+---------------+----------------+-----------------------+-----------------+-----------------------
+Winter 2023-24 | A1            | 2                | 0.455         | Wheat          | 2369                  | 0.595           | 1410                  
+Winter 2023-24 | C1            | 1                | 0.545         | Potato         | 12144                 | 1.0             | 12144                 
+Summer 2024    | A1            | 2                | 0.455         | Maize          | 3360                  | 0.595           | 2000                  
+Summer 2024    | C1            | 1                | 0.545         | Cotton         | 882                   | 1.0             | 882                   
+Winter 2024-25 | A1a           | 1                | 0.455         | Berseem Clover | 13250                 | 1.0             | 13250                 
+Winter 2024-25 | C1            | 1                | 0.545         | Wheat          | 1872                  | 1.0             | 1872                  
+Summer 2025    | A1a           | 1                | 0.455         | Maize          | 1880                  | 1.0             | 1880                  
+Summer 2025    | C1            | 1                | 0.545         | Cotton         | 828                   | 1.0             | 828                   
+Winter 2025-26 | A1a           | 1                | 0.455         | Wheat          | 1500                  | 1.0             | 1500                  
+Winter 2025-26 | C1            | 1                | 0.545         | Berseem Clover | 14700                 | 1.0             | 14700                 
+Summer 2026    | AC            | 0                | 1.0           | Cotton         | 1716                  | 1.0             | 1716                  
 (11 rows)
+
+=== Q1c: REQUIRED (split, then the pieces joined again: the source must appear once)
+season_name    | grown_on_plot | generations_back | share_of_plot | crop_name      | yield_whole_source_kg | share_of_source | yield_for_this_land_kg
+---------------+---------------+------------------+---------------+----------------+-----------------------+-----------------+-----------------------
+Summer 2025    | F1            | 2                | 1.0           | Maize          | 1469                  | 1.0             | 1469                  
+Winter 2025-26 | F1a           | 1                | 0.556         | Wheat          | 612                   | 1.0             | 612                   
+Winter 2025-26 | F1b           | 1                | 0.444         | Berseem Clover | 3920                  | 1.0             | 3920                  
+Summer 2026    | F1m           | 0                | 1.0           | Maize          | 1440                  | 1.0             | 1440                  
+(4 rows)
+
+=== Q1d: REQUIRED (an event that splits and merges at the same time)
+season_name    | grown_on_plot | generations_back | share_of_plot | crop_name  | yield_whole_source_kg | share_of_source | yield_for_this_land_kg
+---------------+---------------+------------------+---------------+------------+-----------------------+-----------------+-----------------------
+Summer 2025    | G1            | 1                | 0.833         | Cotton     | 1029                  | 0.714           | 735                   
+Summer 2025    | G2            | 1                | 0.167         | Maize      | 1692                  | 0.222           | 376                   
+Winter 2025-26 | G1            | 1                | 0.833         | Wheat      | 2184                  | 0.714           | 1560                  
+Winter 2025-26 | G2            | 1                | 0.167         | Faba Beans | 900                   | 0.222           | 200                   
+Summer 2026    | M1            | 0                | 1.0           | Rice       | 3168                  | 1.0             | 3168                  
+(5 rows)
 
 === Q2a: REQUIRED. Plots irrigated from canal 'Nasr Canal' in ISO week 21 of 2026.
 turn_day | plot_code | hours_allotted
@@ -68,16 +87,16 @@ Samir Adel | 1           | 4
 crop_name      | harvests | total_kg | area_m2 | kg_per_m2
 ---------------+----------+----------+---------+----------
 Sugar Beet     | 2        | 55856    | 14200   | 3.93     
-Berseem Clover | 4        | 65770    | 25200   | 2.61     
-Onion          | 2        | 26680    | 11600   | 2.3      
-Potato         | 3        | 23972    | 11600   | 2.07     
-Rice           | 9        | 36470    | 65000   | 0.56     
-Maize          | 8        | 14670    | 37500   | 0.39     
-Wheat          | 15       | 23248    | 77600   | 0.3      
-Faba Beans     | 3        | 3022     | 14900   | 0.2      
+Berseem Clover | 5        | 69690    | 26800   | 2.6      
+Onion          | 3        | 33580    | 14600   | 2.3      
+Potato         | 4        | 28636    | 13600   | 2.11     
+Rice           | 12       | 47129    | 84000   | 0.56     
+Maize          | 12       | 20447    | 52200   | 0.39     
+Wheat          | 18       | 27196    | 90600   | 0.3      
+Faba Beans     | 4        | 3922     | 19400   | 0.2      
 Sunflower      | 1        | 662      | 3600    | 0.18     
-Cotton         | 5        | 5172     | 34500   | 0.15     
-Sesame         | 2        | 702      | 8600    | 0.08     
+Cotton         | 7        | 6960     | 47000   | 0.15     
+Sesame         | 3        | 852      | 10600   | 0.08     
 (11 rows)
 
 === Q6: Plan versus reality: plots where the actual crop differs from the plan, or nothing was planted
@@ -89,14 +108,14 @@ Summer 2025    | C2        | Sesame  | (nothing planted)
 Winter 2025-26 | A3        | Wheat   | Sugar Beet       
 (4 rows)
 
-=== Q7: Recall-style trace: which CURRENT plots now contain land that received input lot LOT-S3-1?
-current_plot | area_m2 | current_owners
--------------+---------+---------------
-A2           | 7000    | Omar Said     
-A3           | 5200    | Omar Said     
-AC           | 11000   | Yasmin Anwar  
-D1           | 9000    | Dina Farouk   
-D2           | 3600    | Dina Farouk   
+=== Q7: Recall-style trace: which CURRENT plots contain land that received lot LOT-S3-1, and how much of it?
+current_plot | area_m2 | affected_m2
+-------------+---------+------------
+A2           | 7000    | 7000       
+A3           | 5200    | 5200       
+AC           | 11000   | 6000       
+D1           | 9000    | 9000       
+D2           | 3600    | 3600       
 (5 rows)
 
 === Q8: Soil alerts: current plots whose latest sample has pH above 8.0 or salinity above 3.0 dS/m
@@ -164,3 +183,44 @@ Summer 2026    | Samir Adel   | 2500.0
 Summer 2026    | Mona Ali     | 1410.0         
 Summer 2026    | Karim Fathy  | 884.0          
 (34 rows)
+
+=== Q13: The full history of the exact piece of land now called A1b1: owners, tenants, crops, inputs, water, soil
+happened_on | on_plot | kind       | detail                         
+------------+---------+------------+--------------------------------
+2023-01-01  | A1      | owner      | Ahmed Hassan (100%)            
+2023-11-01  | A1      | tenant     | Nabil Youssef                  
+2023-11-19  | A1      | crop       | Wheat                          
+2023-11-26  | A1      | input      | Potassium Sulfate, lot LOT-S1-3
+2023-12-05  | A1      | soil       | pH 7.6, salinity 1.8           
+2024-03-04  | A1      | irrigation | Nasr Canal                     
+2024-05-01  | A1      | tenant     | Nabil Youssef                  
+2024-05-16  | A1      | crop       | Maize                          
+2024-05-23  | A1      | input      | Superphosphate, lot LOT-S2-1   
+2024-06-10  | A1      | soil       | pH 7.8, salinity 2.0           
+2024-11-01  | A1b     | owner      | Karim Fathy (100%)             
+2024-11-01  | A1b     | tenant     | Ibrahim Naguib                 
+2024-11-16  | A1b     | crop       | Faba Beans                     
+2024-11-23  | A1b     | input      | Compost, lot LOT-S3-3          
+2025-02-12  | A1b     | soil       | pH 7.9, salinity 2.6           
+2025-03-11  | A1b     | irrigation | Nasr Canal                     
+2025-05-01  | A1b     | tenant     | Salma Reda                     
+2025-05-13  | A1b     | crop       | Sesame                         
+2025-05-20  | A1b     | input      | NPK 20-20-20, lot LOT-S4-1     
+2025-07-22  | A1b     | irrigation | Nasr Canal                     
+2025-11-01  | A1b1    | owner      | Karim Fathy (100%)             
+2025-11-01  | A1b1    | tenant     | Tarek Salem                    
+2025-11-17  | A1b1    | crop       | Wheat                          
+2025-11-24  | A1b1    | input      | Compost, lot LOT-S5-1          
+2026-01-20  | A1b1    | soil       | pH 8.1, salinity 3.1           
+2026-01-27  | A1b1    | irrigation | Nasr Canal                     
+2026-05-01  | A1b1    | tenant     | Nabil Youssef                  
+2026-05-14  | A1b1    | crop       | Maize                          
+2026-05-18  | A1b1    | irrigation | Nasr Canal                     
+2026-05-21  | A1b1    | input      | Urea 46%, lot LOT-S6-2         
+(30 rows)
+
+=== Q14: Canals that have no irrigation turn at all
+canal_name        | max_flow_l_s
+------------------+-------------
+Mahmoudiya Feeder | 250         
+(1 row)
