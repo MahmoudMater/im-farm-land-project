@@ -78,8 +78,8 @@ CREATE TABLE season (
     season_id    INTEGER PRIMARY KEY,
     season_name  TEXT NOT NULL UNIQUE,
     season_kind  TEXT NOT NULL CHECK (season_kind IN ('WINTER', 'SUMMER')),
-    start_date   TEXT NOT NULL UNIQUE CHECK (start_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND start_date = COALESCE(date(julianday(start_date)), '')),
-    end_date     TEXT NOT NULL CHECK (end_date   GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND end_date = COALESCE(date(julianday(end_date)), '')),
+    start_date   TEXT NOT NULL UNIQUE CHECK (start_date = date(start_date)),
+    end_date     TEXT NOT NULL CHECK (end_date   = date(end_date)),
     CHECK (end_date > start_date)
 );
 

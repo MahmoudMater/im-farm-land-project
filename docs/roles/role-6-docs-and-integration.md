@@ -1,14 +1,16 @@
 # Role 6: Docs & Integration (التوثيق والتجميع)
 
-> ملف مذاكرة بالمصري. المصطلحات التقنية بالإنجليزي. الدور ده هو اللي لازم يعرف **الموديل كله** أحسن من الكل، لأنه هو اللي جمّعه.
+> ملف مذاكرة بالمصري. المصطلحات التقنية بالإنجليزي. الدور ده هو اللي لازم يعرف **الموديل كله** أحسن من الكل، لأنه مسؤول عن التجميع.
 
-## 1. الدور ده عمل إيه
+> **ملحوظة:** المسودة الأولى اتعملت بمساعدة AI (ملف 05). "بتاعتك" هنا يعني الجزء اللي إنت مسؤول تفهمه وتشرحه. ما تقولش إنك كتبت أو اختبرت حاجة بإيدك إلا لو عملت كده فعلًا.
+
+## 1. الدور ده مسؤول عن إيه
 
 يغطي deliverable 1 (Solution document) و3 (Problems faced) ونص deliverable 2 (E-R diagram + relational notation) ودرجة Report & Documentation:
-- `docs/01-solution-document.md`: المشكلة، **18 سؤال للعميل مع الـ assumptions**، تعريف كل entity (16)، الـ 20 relationship بجملتين، القرارات D1 لحد D14 والبدائل المرفوضة، الـ derivable columns.
-- `docs/02-er-diagrams.md`: conceptual وlogical بـ Mermaid + رسمة الـ lineage.
+- `docs/01-solution-document.md`: المشكلة، **18 سؤال للعميل مع الـ assumptions**، تعريف كل entity (16)، الـ 20 relationship بجملتين، القرارات D1 لحد D15 والبدائل المرفوضة، الـ derivable columns.
+- `docs/02-er-diagrams.md`: conceptual (M:N) وresolved وlogical بـ Mermaid + رسمة الـ lineage.
 - `docs/03-relational-model-and-normalization.md`: الموديل المنطقي بالـ notation + normalization لفورمين.
-- `docs/04-problems-log.md`: 10 مشاكل حقيقية.
+- `docs/04-problems-log.md`: 15 مشكلة من صياغة المسودة ومراجعتها، وقالب فاضي لمشاكلكم.
 - `docs/05-citations-and-ai-use.md` و`docs/06-change-request-drill.md`.
 - توحيد الأسامي بين كل الملفات (نفس أسامي `sql/01_ddl.sql`).
 
@@ -47,9 +49,9 @@
 - `}o` = zero or more ("may ... one or more").
 - مثال: `PLOT ||--|{ OWNERSHIP` يتقرا: *Each PLOT must be owned through one or more OWNERSHIPs* و*Each OWNERSHIP must be of one and only one PLOT*.
 
-أربع علاقات many-to-many متحلّة بـ intersection entities عشان بتحمل معلومات: OWNERSHIP (شخص-قطعة)، TENANCY (قطعة-موسم)، IRRIGATION TURN (قناة-قطعة)، PLOT LINEAGE (قطعة-قطعة).
+الـ conceptual diagram بيرسم علاقات الـ many-to-many زي ما هي (M1–M7 في ملف 01)، مثلًا: *Each PERSON may own one or more PLOTs; each PLOT must be owned by one or more PERSONs*. والـ resolved diagram بيحلّها بـ intersection entities عشان بتحمل معلومات: OWNERSHIP، TENANCY، CROP PLAN، ACTUAL CROP، INPUT APPLICATION، IRRIGATION TURN، PLOT LINEAGE.
 
-## 5. القرارات D1 لحد D14 (جدول مختصر؛ التفاصيل في ملف 01 قسم 5)
+## 5. القرارات D1 لحد D15 (جدول مختصر؛ التفاصيل في ملف 01 قسم 5)
 
 | | القرار | البديل المرفوض |
 |---|---|---|
@@ -67,6 +69,7 @@
 | D12 | view للقطع في الموسم | جدول مخزّن |
 | D13 | مفيش season في application | عمود season |
 | D14 | SQLite | PostgreSQL |
+| D15 | views لتاريخ الأرض | recursive query لكل نوع |
 
 ## 6. الـ derivable columns (نقطة بتتسأل عليها)
 
@@ -78,7 +81,7 @@
 - **Form 1 (ورقة الموسم):** مجموعتين متداخلتين → 1NF، `Plot Code/Area` → `PLOT` (2NF)، `Tenant Name` → `PERSON` و`Product Kind` → `INPUT PRODUCT` (3NF)، و`Owner Names` مجموعة مخفية → `OWNERSHIP`. اختيار تصميم: تقسيم tenancy/plan/actual.
 - **Form 2 (ورقة القناة):** `Owner Name` شيلناها (حقيقة عن القطعة)، المفتاح `Canal+Year+Week+Turn Day`، مفيش جدول للأسبوع الفاضي.
 
-## 8. المشاكل الـ 10 (اعرفها كلها، هي "الدرجة الصادقة")
+## 8. المشاكل (اعرفها، بس دي مش مشاكلك الشخصية)
 
 1. مفيش PostgreSQL ولا renderer → SQLite + Mermaid.
 2. قاعدة الموسم عدّت قطعة مرتين → `closed_on > start`.
@@ -87,16 +90,21 @@
 5. الـ foreign keys مقفولة افتراضيًا → pragma + اختبار.
 6. الوصول للأصل بطريقين (diamond) → `SUM(weight)` + self-test.
 7. check كان بيعدّي دايمًا → اتصلّح واتعمل له اختبار.
-8. triggers على INSERT بس (**غير محلولة**).
+8. triggers كانت على INSERT بس → اتضافت triggers للـ UPDATE وcheck C12.
 9. الـ assumptions مش متأكدة (**غير محلولة**).
 10. غلطة في الـ runner نفسه.
+11. اختبارين كانوا بيعدّوا للسبب الغلط.
+12. الـ share trigger كان بيرفض داتا قانونية.
+13. Q1 كانت بتعرض محصول القطعة كلها.
+14. أسبوع 53 كان بيتقبل في 2025.
+15. حالات موعودة مكانتش في الداتا.
 
 **مهم:** لازم تضيفوا مشاكلكم الحقيقية من شغلكم (كل عضو واحدة على الأقل). المطلوب 5 على الأقل، والدكتور هيسأل "إيه اللي اتعلمته".
 
 ## 9. قاعدة الـ change request (ملف 06)
 
 الترتيب: (1) القاعدة بجملة، وأنهي assumption بتكسره. (2) الـ entities. (3) الـ relationships (أنهي R). (4) الـ tables. (5) الـ queries والـ checks. (6) الداتا الحالية. (7) وبعدين بس الـ DDL.
-أمثلة جاهزة في الملف: intercropping، مستأجرين كتير لقطعة، إيجار بتواريخ حرة، قناة بتدّي قطعتين في اليوم.
+أمثلة جاهزة في الملف: intercropping، مستأجرين كتير لقطعة، إيجار بتواريخ حرة، قناة بتدّي قطعتين في اليوم، شيرز كسرية للورثة، وsub-letting.
 
 ## 10. نسخة قصيرة من الموديل كله
 
@@ -124,6 +132,8 @@
 - **Data:** كل قطعة قديمة `survey_area_m2 = area_m2`.
 
 ## 13. جرّب بإيدك
+
+- **اسأل الدكتور عن شكل التسليم:** ملفات Markdown متفرقة ولا document واحد؟ وهل SQLite مقبولة؟
 
 - افتح `docs/02-er-diagrams.md` على GitHub وتأكد إن الـ diagrams بتتعرض.
 - اقرا ملف 04 وقول مين المشكلة اللي هتضيفها من عندك.

@@ -11,7 +11,7 @@ Notation: the diagrams are written in Mermaid (GitHub draws them in the browser)
 
 Read each line from the side of the first entity: `PLOT ||--|{ OWNERSHIP` means *each PLOT must be owned through one or more OWNERSHIPs* and *each OWNERSHIP must be of one and only one PLOT*.
 
-PNG exports of all four diagrams are in `docs/images/` ([conceptual](images/er-conceptual.png), [resolved](images/er-resolved.png), [logical](images/er-logical.png), [lineage](images/lineage.png)). The editable versions are in `docs/system-design/diagrams/er/`, one unlocked `.drawio` and one `.xml` per diagram, named `conceptual-er`, `resolved-er`, `logical-er` and `plot-lineage`. The Mermaid listing below is the same model in text form, so the drawing and the listing can be checked against each other.
+PNG exports of all four diagrams are in `docs/images/` ([conceptual](images/er-conceptual.png), [resolved](images/er-resolved.png), [logical](images/er-logical.png), [lineage](images/lineage.png)). They are rendered from the same Mermaid code below, with the ELK layout so lines do not cross the tables.
 
 ## 1. Conceptual E-R diagram (entity classes and relationships, no columns)
 

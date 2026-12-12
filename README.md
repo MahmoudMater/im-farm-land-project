@@ -8,7 +8,7 @@ Information Modelling team project: an E-R model, a 3NF relational design, a run
 python3 scripts/run_all.py      # Python 3 only, nothing to install
 ```
 
-It rebuilds `build/farm.db` from `sql/01_ddl.sql` and `sql/02_load_data.sql`, runs the 12 data-quality checks, runs the 14 queries in 19 blocks (Q1a to Q1d, Q2a to Q2c, Q3 to Q14) and compares every result with the expected answer stored in the script, runs 29 constraint tests (bad inserts and updates that must be rejected, plus legal ones that must be accepted), and writes all of it to `outputs/`. Expected final line: `ALL GOOD`.
+It rebuilds `build/farm.db` from scratch, runs the 12 data-quality checks and the 14 queries, compares results with the expected answers stored in the script, tries 20 bad inserts and updates that must be rejected (and some legal ones that must be accepted), and writes everything to `outputs/`. Expected final line: `ALL GOOD`.
 
 If you run the SQL by hand in a GUI tool, set `PRAGMA foreign_keys = ON` on the connection first. SQLite has foreign keys off by default, per connection, so without it a row can point at a plot that does not exist and the key tests pass for the wrong reason.
 
@@ -28,11 +28,7 @@ Also here: [PROJECT.md](PROJECT.md) (the brief and our checklist), [ROLES.md](RO
 
 ![Logical E-R diagram](docs/images/er-logical.png)
 
-Conceptual version: [er-conceptual.png](docs/images/er-conceptual.png). Resolved version: [er-resolved.png](docs/images/er-resolved.png). Lineage of the sample plots: [lineage.png](docs/images/lineage.png). Mermaid source of all four and the explanation: [docs/02-er-diagrams.md](docs/02-er-diagrams.md).
-
-## The shape of the database
-
-16 tables, 3 views, 10 triggers, 12 data-quality checks. The sample data has 20 people, 27 plots and eight land events: a plot split between two heirs, two plots merged by one buyer, a plot split and later rejoined, a plot split and merged with another in the same event, a three-way split, a merge in the middle of a season, co-ownership at 60 and 40 per cent, and a plot rented by someone who also owns land.
+Conceptual version: [docs/images/er-conceptual.png](docs/images/er-conceptual.png). Resolved version: [docs/images/er-resolved.png](docs/images/er-resolved.png). Lineage of the sample plots: [docs/images/lineage.png](docs/images/lineage.png). Source code of all four (Mermaid) and the explanation: [docs/02-er-diagrams.md](docs/02-er-diagrams.md).
 
 ## One change from the original DDL
 

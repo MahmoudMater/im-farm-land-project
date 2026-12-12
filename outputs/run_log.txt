@@ -1,4 +1,4 @@
-run at 2026-12-12T03:10:49, SQLite 3.37.2
+run at 2026-12-08T13:51:01, SQLite 3.46.1
 Database built: build/farm.db
 Row counts: {'actual_crop': 72, 'canal': 5, 'crop': 12, 'crop_plan': 73, 'input_application': 109, 'input_lot': 18, 'input_product': 7, 'irrigation_turn': 37, 'land_event': 8, 'ownership': 28, 'person': 20, 'plot': 27, 'plot_lineage': 19, 'season': 6, 'soil_sample': 25, 'tenancy': 54}
 [PASS] C1: every parent plot is fully used: sum of transferred area = parent area

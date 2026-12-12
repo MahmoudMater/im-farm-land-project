@@ -2,14 +2,16 @@
 
 > ملف مذاكرة بالمصري. المصطلحات التقنية بالإنجليزي زي ما هي. كل اللي هنا مبني على الملفات الفعلية في الريبو: `sql/01_ddl.sql`, `sql/02_load_data.sql`, `sql/04_queries.sql`. شغّل `python3 scripts/run_all.py` وإنت بتذاكر عشان تشوف النتايج بنفسك.
 
-## 1. الدور ده عمل إيه (بالمختصر)
+> **ملحوظة:** المسودة الأولى اتعملت بمساعدة AI (ملف 05). "بتاعتك" هنا يعني الجزء اللي إنت مسؤول تفهمه وتشرحه. ما تقولش إنك كتبت أو اختبرت حاجة بإيدك إلا لو عملت كده فعلًا.
+
+## 1. الدور ده مسؤول عن إيه (بالمختصر)
 
 الدور ده مسؤول عن **قلب المشروع**: إزاي نمثّل إن قطعة الأرض اتقسمت أو اتدمجت من غير ما نضيّع التاريخ.
 
-- صمّم الجداول `plot`, `land_event`, `plot_lineage` (+ الـ view اسمه `v_plot_season`).
-- كتب Query 1 المطلوبة في المشروع (تاريخ المحاصيل للأرض اللي بقت plot P قبل ما تتقسم)، وQ7 (تتبّع lot لقدام) وQ9 (تاريخ التربة للأرض).
-- كتب الـ checks بتاعة الـ lineage: C1 لحد C4، واختبار الـ diamond في `scripts/run_all.py`.
-- مسؤول عن القرارات D1 لحد D4 (في `docs/01-solution-document.md`).
+- الجداول: `plot`, `land_event`, `plot_lineage` (+ الـ view اسمه `v_plot_season`).
+- Query 1 المطلوبة في المشروع (تاريخ المحاصيل للأرض اللي بقت plot P قبل ما تتقسم)، وQ7 (تتبّع lot) وQ13 (التاريخ الكامل للأرض) وQ9 (تاريخ التربة للأرض).
+- الـ checks بتاعة الـ lineage: C1 لحد C4، واختبار الـ diamond في `scripts/run_all.py`.
+- القرارات D1 لحد D4 وD15 (في `docs/01-solution-document.md`).
 
 ## 2. الفكرة الأساسية (احفظها)
 
@@ -82,18 +84,20 @@
 السؤال: *"The crop history of the land that is now plot P, before it was split."*
 
 ```sql
-WITH RECURSIVE anc(plot_id, weight, depth) AS (
-    SELECT plot_id, 1.0, 0 FROM plot WHERE plot_code = 'A1b1'     -- نبدأ من القطعة الحالية
+WITH RECURSIVE anc(plot_id, weight, fwd_w, depth) AS (
+    SELECT plot_id, 1.0, 1.0, 0 FROM plot WHERE plot_code = 'A1b1'     -- نبدأ من القطعة الحالية
     UNION ALL
     SELECT l.parent_plot_id,
            anc.weight * l.area_m2_transferred * 1.0 / c.area_m2,   -- نسبة الأرض اللي جت من الأب
+           anc.fwd_w  * l.area_m2_transferred * 1.0 / par.area_m2, -- نسبة الأب اللي بقت في القطعة
            anc.depth + 1
     FROM anc
     JOIN plot_lineage l ON l.child_plot_id = anc.plot_id           -- نمشي لورا: من الابن للأب
     JOIN plot c         ON c.plot_id       = anc.plot_id
+    JOIN plot par       ON par.plot_id     = l.parent_plot_id
 ),
 land AS (
-    SELECT plot_id, SUM(weight) AS share_of_plot, MIN(depth) AS generations_back
+    SELECT plot_id, SUM(weight) AS share_of_plot, SUM(fwd_w) AS share_of_source, MIN(depth) AS generations_back
     FROM anc GROUP BY plot_id                                       -- لو وصلنا لنفس الأب بطريقين نجمع
 )
 SELECT ... FROM land JOIN actual_crop ... ORDER BY season, plot;
@@ -104,16 +108,22 @@ SELECT ... FROM land JOIN actual_crop ... ORDER BY season, plot;
 2. كل خطوة بنروح لأب: `weight` الجديد = weight الابن × (المساحة اللي اتنقلت ÷ مساحة الابن). يعني بنسبة كام من أرض الابن جت من الأب ده.
 3. `GROUP BY plot_id` مع `SUM(weight)`: لو قطعة اتقسمت وبعدين الأجزاء اتدمجت تاني (diamond) هنوصل للأصل بطريقين، فنجمع. من غير كده الأصل يظهر مرتين.
 4. بعدين نربط بـ `actual_crop` عشان نجيب المحاصيل.
+5. **المحصول بالكيلو:** `yield_whole_source_kg` محصول القطعة القديمة **كلها**. `yield_for_this_land_kg = yield × share_of_source` نصيب أرض القطعة الحالية بس (بفرض إن الإنتاج متوزع بالتساوي). مثال: قمح A1 كان 2369 كجم، لكن A1b1 أخدت 2000 من 8400 م² (0.238)، فنصيبها 564 كجم. خلي بالك من الفرق بين `share_of_plot` (كام من A1b1 جت من A1 = 1.0) و`share_of_source` (كام من A1 بقت A1b1 = 0.238).
 
-**النتيجة المتوقعة لـ `A1b1`** (6 صفوف، مكتوبة بإيدينا قبل التشغيل في `scripts/run_all.py`):
+**النتيجة المتوقعة لـ `A1b1`** (6 صفوف، جاية مع المسودة في `scripts/run_all.py`؛ احسبها بنفسك من الداتا، وبعدين بس قول إنك اتأكدت منها):
 `A1` Wheat (Winter 2023-24) و`A1` Maize (Summer 2024)، بعدين `A1b` Faba Beans و`A1b` Sesame، وبعدين `A1b1` نفسها Wheat وMaize. كلهم share = 1.0.
 
 **Q1b للقطعة `AC`:** 11 صف: `A1a` وأبوها `A1` بنسبة 0.455 (5000÷11000)، و`C1` بنسبة 0.545، و`AC` نفسها Cotton في Summer 2026.
 
+**Q1c للقطعة `F1m`** (اتقسمت واتلمت تاني): `F1` تظهر مرة واحدة بـ share = 1.0، بعدها `F1a` (0.556) و`F1b` (0.444).
+**Q1d للقطعة `M1`** (split وmerge في حدث واحد): `G1` (0.833) و`G2` (0.167).
+
+**Q13:** بتستخدم الـ view `v_land_history` (فوق `v_plot_ancestry`) وبتجيب كل حاجة حصلت على الأرض: ملاك، مستأجرين، محاصيل، تسميد، ري، تربة.
+
 ## 8. الاختبارات بتاعتك
 
 - **diamond self-test** (`outputs/diamond_selftest.txt`): بيبني قطعة `P0` اتقسمت لـ `X` و`Y` واتدمجوا في `M`. لازم `P0` تظهر **مرة واحدة** بـ share = 1.0 (0.6 + 0.4).
-- الداتا الحقيقية مفيهاش diamond، فمن غير الاختبار ده الحالة دي عمرها ما كانت هتتجرب.
+- الداتا كمان فيها diamond حقيقي: `F1` → `F1a`+`F1b` → `F1m` (Q1c).
 
 ## 9. المشاكل اللي حصلت في الجزء ده (`docs/04-problems-log.md`)
 
@@ -134,7 +144,7 @@ SELECT ... FROM land JOIN actual_crop ... ORDER BY season, plot;
 
 1. **ليه مش بنعدّل القطعة لما تتقسم؟** لأن Query 1 محتاجة القطع القديمة. التعديل بيضيّع التاريخ.
 2. **إزاي بتفرّق بين split وmerge من غير عمود؟** نعد: أب واحد وأكتر من ابن = split، والعكس = merge.
-3. **لو الحدث فيه جزء من A وجزء من B راحوا لقطعتين جداد؟** الموديل بيسمح (many parents, many children في نفس الـ event). الداتا بتاعتنا مفيهاش الحالة دي.
+3. **لو الحدث فيه جزء من A وجزء من B راحوا لقطعتين جداد؟** الموديل بيسمح (many parents, many children في نفس الـ event)، وعندنا مثال: event 8 (`G1`+`G2` → `M1`+`M2`).
 4. **إيه ضمان إن المساحة مضاعتش؟** C1 وC2 (مش constraint على الصف، لأنه محتاج يشوف مجموعة صفوف).
 5. **إيه اللي بيمنع قطعة تتحسب مرتين في موسم؟** الـ view والقاعدة `closed_on > season.start`.
 6. **الـ PK بتاع plot_lineage ليه 3 أعمدة؟** لأن نفس الأب ممكن يروح لأكتر من ابن في نفس الحدث، ونفس الابن ممكن ييجي من أكتر من أب.

@@ -29,7 +29,6 @@ Deliverable 3. Entries 1-15 record what went wrong, or could have, **while this 
 ## 4. No exclusion constraints in SQLite: overlaps need triggers
 
 * **What went wrong:** "one person cannot own the same plot twice at the same time" and "co-owner shares cannot exceed 100%" cannot be written as a key or a CHECK. PostgreSQL could use an exclusion constraint; SQLite cannot.
-* **Why:** both rules compare a row with the *other* rows of the same plot, so no key and no per-row CHECK can express them, and the DBMS we chose (D14) has no exclusion constraint to fall back on.
 * **Fix:** triggers on insert and update, and a data-quality check (C6) for "shares add up to **exactly** 100", which no insert-time rule can say.
 * **Learned:** know which rules the DBMS can enforce itself and which need triggers or checks, and document it (section 6 of the solution document). The first versions of these triggers had two faults: see entries 8 and 12.
 * **Found by:** designing the co-ownership case (A1b2).
@@ -47,7 +46,6 @@ Deliverable 3. Entries 1-15 record what went wrong, or could have, **while this 
 * **Why:** lineage is a graph, not a tree. A re-merge gives two paths from the current plot to the same ancestor, and the recursion walks both.
 * **Fix:** Query 1 adds up the weights of all paths and groups by plot (`SUM(weight) ... GROUP BY plot_id`), so each ancestor appears once with share 1.0.
 * **Proof:** `scripts/run_all.py` builds a small diamond in an in-memory database and checks the result (`outputs/diamond_selftest.txt`). The sample data now also contains one (F1 split and joined again as F1m, Query 1c).
-* **Learned:** a recursive query over a graph needs a rule that collapses paths (here: add the weights, then group by plot). Test it on a diamond, not only on a straight split.
 * **Found by:** thinking about re-merges while writing the query, before running it.
 
 ## 7. A check silently checked nothing
@@ -89,7 +87,6 @@ Deliverable 3. Entries 1-15 record what went wrong, or could have, **while this 
 ## 12. The share trigger rejected legal data
 
 * **What went wrong:** it added up every row that overlapped the new period. An owner with 60% in 2020-21 and another with 60% from 2022 made a third owner with 40% for the whole time look like 160%.
-* **Why:** shares are a total per *date*, and the trigger summed per *period*. Two periods that do not overlap were added together as if they did.
 * **Fix:** add up the shares on each date where the total can rise. 40% is now accepted and 41% rejected (both tested).
 * **Learned:** test that legal data is accepted, not only that bad data is rejected.
 * **Found by:** a review of the draft.
@@ -99,15 +96,12 @@ Deliverable 3. Entries 1-15 record what went wrong, or could have, **while this 
 * **What went wrong:** for A1b1 the query listed A1's 2,369 kg of wheat, although only 2,000 of A1's 8,400 m2 became A1b1.
 * **Why:** "share of P that came from A1" (1.0) was shown, not "share of A1 that is now P" (0.238).
 * **Fix:** both shares are carried through the recursion; a new column gives the yield for this land (564 kg), assuming an even yield. Query 7 had the same kind of fault (all of AC marked as treated) and now shows the affected area.
-* **Learned:** a share between two pieces of land has two directions ("how much of P came from A1" is not "how much of A1 is now P"). Show both and name them in the column titles.
 * **Found by:** a review of the draft.
 
 ## 14. ISO week 53 was accepted for years that have no week 53
 
 * **What went wrong:** the check allowed weeks 1-53 for every year, so "week 53 of 2025" could be stored.
-* **Why:** the rule was written as a range without asking which years actually have 53 ISO weeks.
 * **Fix:** week 53 only when 1 January or 31 December of that year is a Thursday.
-* **Learned:** a range that is wider than reality is worse than no range, because it looks like validation. Encode the real rule, then test the edge year.
 * **Found by:** a review of the draft.
 
 ## 15. Cases promised in the brief were missing from the data
