@@ -1,6 +1,6 @@
 -- 04_queries.sql : the queries that prove the model works.
 -- Q1, Q2, Q3 are the three queries required by the project text (idea 7).
--- Q4 to Q12 are ours. The runner splits this file at the "-- @Q" markers and
+-- Q4 to Q14 are ours. The runner splits this file at the "-- @Q" markers and
 -- saves every result in outputs/query_results.txt.
 --
 -- Vocabulary used below (all defined in docs/01-solution-document.md):
@@ -9,25 +9,32 @@
 --   "same owner"            : a co-owner counts as an owner. If a plot has two owners,
 --                             it counts once for each of them.
 
+-- Query 1 columns: yield_whole_source_kg is the harvest of the WHOLE source plot.
+-- yield_for_this_land_kg is the part that belongs to the land now in the asked plot,
+-- assuming the yield was even over the source plot.
+
 -- @Q1a REQUIRED. Crop history of the land that is now plot A1b1, including before it was split.
--- share_of_plot = fraction of the CURRENT plot's land that came from that source plot.
--- Several paths to the same ancestor are added up (matters when pieces are re-merged).
-WITH RECURSIVE anc(plot_id, weight, depth) AS (
-    SELECT plot_id, 1.0, 0 FROM plot WHERE plot_code = 'A1b1'
+WITH RECURSIVE anc(plot_id, weight, fwd_w, depth) AS (
+    SELECT plot_id, 1.0, 1.0, 0 FROM plot WHERE plot_code = 'A1b1'
     UNION ALL
     SELECT l.parent_plot_id,
-           anc.weight * l.area_m2_transferred * 1.0 / c.area_m2,
+           anc.weight * l.area_m2_transferred * 1.0 / c.area_m2,     -- part of A1b1 that came from there
+           anc.fwd_w  * l.area_m2_transferred * 1.0 / par.area_m2,   -- part of that source now in A1b1
            anc.depth + 1
     FROM anc
     JOIN plot_lineage l ON l.child_plot_id = anc.plot_id
     JOIN plot c         ON c.plot_id       = anc.plot_id
+    JOIN plot par       ON par.plot_id     = l.parent_plot_id
 ),
 land AS (
-    SELECT plot_id, SUM(weight) AS share_of_plot, MIN(depth) AS generations_back
+    SELECT plot_id, SUM(weight) AS share_of_plot, SUM(fwd_w) AS share_of_source, MIN(depth) AS generations_back
     FROM anc GROUP BY plot_id
 )
 SELECT s.season_name, p.plot_code AS grown_on_plot, land.generations_back,
-       ROUND(land.share_of_plot, 3) AS share_of_plot, cr.crop_name, a.yield_kg
+       ROUND(land.share_of_plot, 3) AS share_of_plot, cr.crop_name,
+       a.yield_kg AS yield_whole_source_kg,
+       ROUND(land.share_of_source, 3) AS share_of_source,
+       CAST(ROUND(a.yield_kg * land.share_of_source) AS INTEGER) AS yield_for_this_land_kg
 FROM land
 JOIN plot p         ON p.plot_id   = land.plot_id
 JOIN actual_crop a  ON a.plot_id   = land.plot_id
@@ -35,23 +42,86 @@ JOIN season s       ON s.season_id = a.season_id
 JOIN crop cr        ON cr.crop_id  = a.crop_id
 ORDER BY s.start_date, p.plot_code;
 
--- @Q1b REQUIRED (second example: a plot made by merging a split-off part with another plot)
-WITH RECURSIVE anc(plot_id, weight, depth) AS (
-    SELECT plot_id, 1.0, 0 FROM plot WHERE plot_code = 'AC'
+-- @Q1b REQUIRED (a split-off part later merged with another plot)
+WITH RECURSIVE anc(plot_id, weight, fwd_w, depth) AS (
+    SELECT plot_id, 1.0, 1.0, 0 FROM plot WHERE plot_code = 'AC'
     UNION ALL
     SELECT l.parent_plot_id,
-           anc.weight * l.area_m2_transferred * 1.0 / c.area_m2,
+           anc.weight * l.area_m2_transferred * 1.0 / c.area_m2,     -- part of AC that came from there
+           anc.fwd_w  * l.area_m2_transferred * 1.0 / par.area_m2,   -- part of that source now in AC
            anc.depth + 1
     FROM anc
     JOIN plot_lineage l ON l.child_plot_id = anc.plot_id
     JOIN plot c         ON c.plot_id       = anc.plot_id
+    JOIN plot par       ON par.plot_id     = l.parent_plot_id
 ),
 land AS (
-    SELECT plot_id, SUM(weight) AS share_of_plot, MIN(depth) AS generations_back
+    SELECT plot_id, SUM(weight) AS share_of_plot, SUM(fwd_w) AS share_of_source, MIN(depth) AS generations_back
     FROM anc GROUP BY plot_id
 )
 SELECT s.season_name, p.plot_code AS grown_on_plot, land.generations_back,
-       ROUND(land.share_of_plot, 3) AS share_of_plot, cr.crop_name, a.yield_kg
+       ROUND(land.share_of_plot, 3) AS share_of_plot, cr.crop_name,
+       a.yield_kg AS yield_whole_source_kg,
+       ROUND(land.share_of_source, 3) AS share_of_source,
+       CAST(ROUND(a.yield_kg * land.share_of_source) AS INTEGER) AS yield_for_this_land_kg
+FROM land
+JOIN plot p         ON p.plot_id   = land.plot_id
+JOIN actual_crop a  ON a.plot_id   = land.plot_id
+JOIN season s       ON s.season_id = a.season_id
+JOIN crop cr        ON cr.crop_id  = a.crop_id
+ORDER BY s.start_date, p.plot_code;
+
+-- @Q1c REQUIRED (split, then the pieces joined again: the source must appear once)
+WITH RECURSIVE anc(plot_id, weight, fwd_w, depth) AS (
+    SELECT plot_id, 1.0, 1.0, 0 FROM plot WHERE plot_code = 'F1m'
+    UNION ALL
+    SELECT l.parent_plot_id,
+           anc.weight * l.area_m2_transferred * 1.0 / c.area_m2,     -- part of F1m that came from there
+           anc.fwd_w  * l.area_m2_transferred * 1.0 / par.area_m2,   -- part of that source now in F1m
+           anc.depth + 1
+    FROM anc
+    JOIN plot_lineage l ON l.child_plot_id = anc.plot_id
+    JOIN plot c         ON c.plot_id       = anc.plot_id
+    JOIN plot par       ON par.plot_id     = l.parent_plot_id
+),
+land AS (
+    SELECT plot_id, SUM(weight) AS share_of_plot, SUM(fwd_w) AS share_of_source, MIN(depth) AS generations_back
+    FROM anc GROUP BY plot_id
+)
+SELECT s.season_name, p.plot_code AS grown_on_plot, land.generations_back,
+       ROUND(land.share_of_plot, 3) AS share_of_plot, cr.crop_name,
+       a.yield_kg AS yield_whole_source_kg,
+       ROUND(land.share_of_source, 3) AS share_of_source,
+       CAST(ROUND(a.yield_kg * land.share_of_source) AS INTEGER) AS yield_for_this_land_kg
+FROM land
+JOIN plot p         ON p.plot_id   = land.plot_id
+JOIN actual_crop a  ON a.plot_id   = land.plot_id
+JOIN season s       ON s.season_id = a.season_id
+JOIN crop cr        ON cr.crop_id  = a.crop_id
+ORDER BY s.start_date, p.plot_code;
+
+-- @Q1d REQUIRED (an event that splits and merges at the same time)
+WITH RECURSIVE anc(plot_id, weight, fwd_w, depth) AS (
+    SELECT plot_id, 1.0, 1.0, 0 FROM plot WHERE plot_code = 'M1'
+    UNION ALL
+    SELECT l.parent_plot_id,
+           anc.weight * l.area_m2_transferred * 1.0 / c.area_m2,     -- part of M1 that came from there
+           anc.fwd_w  * l.area_m2_transferred * 1.0 / par.area_m2,   -- part of that source now in M1
+           anc.depth + 1
+    FROM anc
+    JOIN plot_lineage l ON l.child_plot_id = anc.plot_id
+    JOIN plot c         ON c.plot_id       = anc.plot_id
+    JOIN plot par       ON par.plot_id     = l.parent_plot_id
+),
+land AS (
+    SELECT plot_id, SUM(weight) AS share_of_plot, SUM(fwd_w) AS share_of_source, MIN(depth) AS generations_back
+    FROM anc GROUP BY plot_id
+)
+SELECT s.season_name, p.plot_code AS grown_on_plot, land.generations_back,
+       ROUND(land.share_of_plot, 3) AS share_of_plot, cr.crop_name,
+       a.yield_kg AS yield_whole_source_kg,
+       ROUND(land.share_of_source, 3) AS share_of_source,
+       CAST(ROUND(a.yield_kg * land.share_of_source) AS INTEGER) AS yield_for_this_land_kg
 FROM land
 JOIN plot p         ON p.plot_id   = land.plot_id
 JOIN actual_crop a  ON a.plot_id   = land.plot_id
@@ -130,19 +200,26 @@ LEFT JOIN crop ac       ON ac.crop_id = a.crop_id
 WHERE a.crop_id IS NULL OR a.crop_id <> cp.crop_id
 ORDER BY s.start_date, p.plot_code;
 
--- @Q7 Recall-style trace: which CURRENT plots now contain land that received input lot LOT-S3-1?
--- (follows the lineage forward, from the plots treated to the plots that exist today)
-WITH RECURSIVE reach(plot_id) AS (
-    SELECT a.plot_id FROM input_application a JOIN input_lot l USING (lot_id)
+-- @Q7 Recall-style trace: which CURRENT plots contain land that received lot LOT-S3-1, and how much of it?
+-- Walk back from each current plot; stop at a treated plot (all of its land was treated).
+WITH RECURSIVE treated(plot_id) AS (
+    SELECT DISTINCT a.plot_id FROM input_application a JOIN input_lot l ON l.lot_id = a.lot_id
     WHERE l.lot_code = 'LOT-S3-1'
-    UNION
-    SELECT g.child_plot_id FROM reach r JOIN plot_lineage g ON g.parent_plot_id = r.plot_id
+),
+back(current_id, plot_id, weight) AS (
+    SELECT plot_id, plot_id, 1.0 FROM plot WHERE closed_on IS NULL
+    UNION ALL
+    SELECT b.current_id, g.parent_plot_id, b.weight * g.area_m2_transferred / c.area_m2 * 1.0
+    FROM back b
+    JOIN plot_lineage g ON g.child_plot_id = b.plot_id
+    JOIN plot c         ON c.plot_id = b.plot_id
+    WHERE b.plot_id NOT IN (SELECT plot_id FROM treated)
 )
 SELECT p.plot_code AS current_plot, p.area_m2,
-       (SELECT GROUP_CONCAT(o.full_name, ' + ') FROM ownership w JOIN person o ON o.person_id = w.person_id
-        WHERE w.plot_id = p.plot_id AND w.end_date IS NULL) AS current_owners
-FROM reach r JOIN plot p ON p.plot_id = r.plot_id
-WHERE p.closed_on IS NULL
+       CAST(ROUND(SUM(b.weight) * p.area_m2) AS INTEGER) AS affected_m2
+FROM back b JOIN plot p ON p.plot_id = b.current_id
+WHERE b.plot_id IN (SELECT plot_id FROM treated)
+GROUP BY p.plot_id
 ORDER BY p.plot_code;
 
 -- @Q8 Soil alerts: current plots whose latest sample has pH above 8.0 or salinity above 3.0 dS/m
@@ -187,3 +264,14 @@ JOIN ownership w ON w.plot_id = t.plot_id AND w.start_date <= s.start_date
 JOIN person o    ON o.person_id = w.person_id
 GROUP BY s.season_id, w.person_id
 ORDER BY s.start_date, rent_income_egp DESC;
+
+-- @Q13 The full history of the exact piece of land now called A1b1: owners, tenants, crops, inputs, water, soil
+SELECT happened_on, on_plot, kind, detail
+FROM v_land_history
+WHERE plot_code = 'A1b1'
+ORDER BY happened_on, kind, detail;
+
+-- @Q14 Canals that have no irrigation turn at all
+SELECT c.canal_name, c.max_flow_l_s
+FROM canal c
+WHERE NOT EXISTS (SELECT 1 FROM irrigation_turn t WHERE t.canal_id = c.canal_id);
