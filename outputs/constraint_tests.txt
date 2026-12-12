@@ -15,7 +15,7 @@
 [PASS] trigger: crop plan for a plot that does not exist yet (AC in Winter 2025-26)
    rejected: plot does not exist in this season
 [PASS] check: impossible date 30 February
-   rejected: CHECK constraint failed: registered_on = date(registered_on)
+   rejected: CHECK constraint failed: registered_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND registered_on = COALESCE(date(julianday(registered_on)), '')
 [PASS] check: plot area must be positive
    rejected: CHECK constraint failed: area_m2 > 0
 [PASS] check: a plot cannot be its own parent

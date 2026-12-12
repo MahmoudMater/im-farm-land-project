@@ -43,6 +43,7 @@ Deliverable 3. Entries 1-15 record what went wrong, or could have, **while this 
 ## 6. Plot lineage can reach the same ancestor by two paths
 
 * **What went wrong (almost):** if a plot is split and the two pieces are later merged again (a "diamond"), a recursive query that follows the lineage reaches the original plot twice, and its crops would be listed twice with halved shares.
+* **Why:** lineage is a graph, not a tree. A re-merge gives two paths from the current plot to the same ancestor, and the recursion walks both.
 * **Fix:** Query 1 adds up the weights of all paths and groups by plot (`SUM(weight) ... GROUP BY plot_id`), so each ancestor appears once with share 1.0.
 * **Proof:** `scripts/run_all.py` builds a small diamond in an in-memory database and checks the result (`outputs/diamond_selftest.txt`). The sample data now also contains one (F1 split and joined again as F1m, Query 1c).
 * **Found by:** thinking about re-merges while writing the query, before running it.
@@ -50,6 +51,7 @@ Deliverable 3. Entries 1-15 record what went wrong, or could have, **while this 
 ## 7. A check silently checked nothing
 
 * **What went wrong:** the first draft of check C11 contained a leftover condition (`... AND 0`) in its third part, which made the whole part return zero rows whatever the data. A check that cannot fail looks exactly like a check that passes.
+* **Why:** the third part was rewritten and the old condition was left in. Nothing failed, so nothing pointed at it.
 * **Fix:** removed the condition. Every check returns a visible `PASS` line, and the constraint tests show that bad data really is rejected.
 * **Learned:** test the tests. A check is only trusted after you have seen it fail on bad data.
 * **Found by:** re-reading the SQL file before running it. C11 was then run against deliberately bad rows (an application on the closed plot A1, a soil sample on A1b1 before it existed, a turn for AC in 2021): it reported all three. That test is now part of `scripts/run_all.py` (`outputs/checks_selftest.txt`).
@@ -70,6 +72,7 @@ Deliverable 3. Entries 1-15 record what went wrong, or could have, **while this 
 ## 10. The test runner failed on its first run
 
 * **What went wrong:** `scripts/run_all.py` crashed with `KeyError: 'Q1a'`. The regular expression that splits the query file expected a space after `-- @Q` but the markers are written `-- @Q1a`.
+* **Why:** the pattern was written from memory of the marker format instead of from the file, and it was only run once the whole script was finished.
 * **Fix:** two patterns, one for `-- @CHECK C1 ...` blocks and one for `-- @Q1a ...` blocks.
 * **Learned:** tooling code has bugs too. Expected answers are stored in `scripts/run_all.py` (`EXPECTED`); the team should re-derive them from the sample data by hand before relying on them.
 

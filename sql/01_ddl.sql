@@ -5,7 +5,7 @@
 -- Conventions
 --   * Table names are singular nouns in snake_case, same names as the E-R entities.
 --   * Dates are TEXT in ISO format YYYY-MM-DD (SQLite has no DATE type). Every date
---     column has CHECK (col = date(col)) so malformed or impossible dates are rejected.
+--     column has CHECK (col GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND col = COALESCE(date(julianday(col)), '')) so malformed or impossible dates are rejected.
 --   * end_date / closed_on = NULL means "still open".
 --   * Foreign keys are OFF by default in SQLite: the pragma below turns them on
 --     (the runner script turns it on for every connection too).
@@ -33,14 +33,14 @@ CREATE TABLE plot (
     plot_id        INTEGER PRIMARY KEY,
     plot_code      TEXT    NOT NULL UNIQUE,
     area_m2        INTEGER NOT NULL CHECK (area_m2 > 0),
-    registered_on  TEXT    NOT NULL CHECK (registered_on = date(registered_on)),
-    closed_on      TEXT             CHECK (closed_on = date(closed_on)),
+    registered_on  TEXT    NOT NULL CHECK (registered_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND registered_on = COALESCE(date(julianday(registered_on)), '')),
+    closed_on      TEXT             CHECK (closed_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND closed_on = COALESCE(date(julianday(closed_on)), '')),
     CHECK (closed_on IS NULL OR closed_on > registered_on)
 );
 
 CREATE TABLE land_event (
     event_id      INTEGER PRIMARY KEY,
-    event_date    TEXT NOT NULL CHECK (event_date = date(event_date)),
+    event_date    TEXT NOT NULL CHECK (event_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND event_date = COALESCE(date(julianday(event_date)), '')),
     event_reason  TEXT NOT NULL,           -- inheritance, sale and merge, ...
     deed_ref      TEXT UNIQUE              -- registry deed number, if known
 );
@@ -64,8 +64,8 @@ CREATE TABLE plot_lineage (
 CREATE TABLE ownership (
     plot_id     INTEGER NOT NULL REFERENCES plot(plot_id),
     person_id   INTEGER NOT NULL REFERENCES person(person_id),
-    start_date  TEXT    NOT NULL CHECK (start_date = date(start_date)),
-    end_date    TEXT             CHECK (end_date = date(end_date)),  -- last day owned
+    start_date  TEXT    NOT NULL CHECK (start_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND start_date = COALESCE(date(julianday(start_date)), '')),
+    end_date    TEXT             CHECK (end_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND end_date = COALESCE(date(julianday(end_date)), '')),  -- last day owned
     share_pct   INTEGER NOT NULL DEFAULT 100 CHECK (share_pct BETWEEN 1 AND 100),
     PRIMARY KEY (plot_id, person_id, start_date),
     CHECK (end_date IS NULL OR end_date >= start_date)
@@ -125,8 +125,8 @@ CREATE TABLE actual_crop (
     plot_id       INTEGER NOT NULL REFERENCES plot(plot_id),
     season_id     INTEGER NOT NULL REFERENCES season(season_id),
     crop_id       INTEGER NOT NULL REFERENCES crop(crop_id),
-    sown_on       TEXT NOT NULL CHECK (sown_on = date(sown_on)),
-    harvested_on  TEXT          CHECK (harvested_on = date(harvested_on)),
+    sown_on       TEXT NOT NULL CHECK (sown_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND sown_on = COALESCE(date(julianday(sown_on)), '')),
+    harvested_on  TEXT          CHECK (harvested_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND harvested_on = COALESCE(date(julianday(harvested_on)), '')),
     yield_kg      INTEGER       CHECK (yield_kg >= 0),   -- NULL = not harvested / failed
     PRIMARY KEY (plot_id, season_id),
     CHECK (harvested_on IS NULL OR harvested_on >= sown_on)
@@ -146,13 +146,13 @@ CREATE TABLE input_lot (
     lot_code       TEXT    NOT NULL UNIQUE,
     product_id     INTEGER NOT NULL REFERENCES input_product(product_id),
     supplier_name  TEXT    NOT NULL,
-    received_on    TEXT    NOT NULL CHECK (received_on = date(received_on))
+    received_on    TEXT    NOT NULL CHECK (received_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND received_on = COALESCE(date(julianday(received_on)), ''))
 );
 
 CREATE TABLE input_application (
     plot_id     INTEGER NOT NULL REFERENCES plot(plot_id),
     lot_id      INTEGER NOT NULL REFERENCES input_lot(lot_id),
-    applied_on  TEXT    NOT NULL CHECK (applied_on = date(applied_on)),
+    applied_on  TEXT    NOT NULL CHECK (applied_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND applied_on = COALESCE(date(julianday(applied_on)), '')),
     quantity_kg INTEGER NOT NULL CHECK (quantity_kg > 0),
     PRIMARY KEY (plot_id, lot_id, applied_on)
 );
@@ -190,7 +190,7 @@ CREATE TABLE irrigation_turn (
 CREATE TABLE soil_sample (
     sample_id             INTEGER PRIMARY KEY,
     plot_id               INTEGER NOT NULL REFERENCES plot(plot_id),
-    sampled_on            TEXT    NOT NULL CHECK (sampled_on = date(sampled_on)),
+    sampled_on            TEXT    NOT NULL CHECK (sampled_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND sampled_on = COALESCE(date(julianday(sampled_on)), '')),
     ph                    REAL    NOT NULL CHECK (ph BETWEEN 0 AND 14),
     salinity_ds_m         REAL    NOT NULL CHECK (salinity_ds_m >= 0),
     organic_matter_pct    REAL    NOT NULL CHECK (organic_matter_pct BETWEEN 0 AND 100),

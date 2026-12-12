@@ -1,31 +1,40 @@
-# Information Modeling Project: The Plot That Split (Idea 7)
+# The Plot That Split — Idea 7
 
-Team project for the Information Modelling course: an E-R model, 3NF relational design, SQL database, sample data and queries for a farming cooperative's land, crop and irrigation history. All data is fictional.
+Information Modelling team project: an E-R model, a 3NF relational design, a runnable SQLite database with sample data and the queries that prove it works, plus the system design bonus. All data is fictional.
 
 ## Run everything
 
 ```bash
-python3 scripts/run_all.py      # needs only Python 3
+python3 scripts/run_all.py      # Python 3 only, nothing to install
 ```
 
 It rebuilds `build/farm.db` from scratch, runs the 12 data-quality checks and the 14 queries, compares results with the expected answers stored in the script, tries 20 bad inserts and updates that must be rejected (and some legal ones that must be accepted), and writes everything to `outputs/`. Expected final line: `ALL GOOD`.
 
-## E-R diagram
+If you run the SQL by hand in a GUI tool, set `PRAGMA foreign_keys = ON` on the connection first. SQLite has foreign keys off by default, per connection, so without it a row can point at a plot that does not exist and the key tests pass for the wrong reason.
+
+## The four deliverables and the bonus
+
+| # | What the brief asks for | Where it is |
+|---|---|---|
+| 1 | Solution document: the business problem, assumptions and client questions, entity classes, every relationship as two sentences, design decisions with the alternatives rejected | [docs/01-solution-document.md](docs/01-solution-document.md) |
+| 2 | Database design: conceptual E-R diagram, logical model in 3NF with keys marked, normalization of two raw forms, runnable DDL | [E-R diagrams](docs/02-er-diagrams.md), [relational model and normalization](docs/03-relational-model-and-normalization.md), [sql/01_ddl.sql](sql/01_ddl.sql) |
+| 3 | Problems faced: what went wrong, why, how we fixed it and what we learned | [docs/04-problems-log.md](docs/04-problems-log.md) |
+| 4 | Data and queries: sample data with the awkward cases, and the queries with their results | [sql/02_load_data.sql](sql/02_load_data.sql), [sql/04_queries.sql](sql/04_queries.sql), [outputs/](outputs/) |
+| Bonus | System design, at most 8 pages including diagrams, with the editable source of every figure | [docs/system-design/Idea7_System_Design.pdf](docs/system-design/Idea7_System_Design.pdf), [.docx](docs/system-design/Idea7_System_Design.docx), [diagrams/](docs/system-design/diagrams/) |
+
+Also here: [PROJECT.md](PROJECT.md) (the brief and our checklist), [ROLES.md](ROLES.md), [citations and AI use](docs/05-citations-and-ai-use.md), [change-request drill](docs/06-change-request-drill.md) (the rehearsal for the surprise change request), and [docs/roles/](docs/roles/) (one study file per role, in Egyptian Arabic).
+
+## E-R diagrams
 
 ![Logical E-R diagram](docs/images/er-logical.png)
 
 Conceptual version: [docs/images/er-conceptual.png](docs/images/er-conceptual.png). Resolved version: [docs/images/er-resolved.png](docs/images/er-resolved.png). Lineage of the sample plots: [docs/images/lineage.png](docs/images/lineage.png). Source code of all four (Mermaid) and the explanation: [docs/02-er-diagrams.md](docs/02-er-diagrams.md).
 
-## Where things are
+## One change from the original DDL
 
-| Deliverable | Files |
-|---|---|
-| 1. Solution document | [docs/01-solution-document.md](docs/01-solution-document.md) |
-| 2. Database design | [E-R diagrams](docs/02-er-diagrams.md), [relational model + normalization](docs/03-relational-model-and-normalization.md), [sql/01_ddl.sql](sql/01_ddl.sql) |
-| 3. Problems faced | [docs/04-problems-log.md](docs/04-problems-log.md) |
-| 4. Data and queries | [sql/02_load_data.sql](sql/02_load_data.sql), [sql/04_queries.sql](sql/04_queries.sql), [outputs/](outputs/) |
+The date guard on every date column used to be `CHECK (col = date(col))`. On SQLite 3.37.2 `date('2026-02-30')` returns the string unchanged, so 30 February, 31 April and 29 February in a common year were accepted, while month 13 was rejected. The runner reported exactly this as its only failure.
 
-Also: [PROJECT.md](PROJECT.md) (requirements and checklist), [ROLES.md](ROLES.md), [citations and AI use](docs/05-citations-and-ai-use.md), [change-request drill](docs/06-change-request-drill.md).
+It is now a format test plus a round trip through `julianday`, on 12 date columns. With it the runner prints `ALL GOOD`, all 29 constraint tests pass, the sample data loads unchanged, and all 19 query results are identical to before. `outputs/` was regenerated from the patched DDL, so the saved evidence matches the code in this repository.
 
 ## Study files, one per role (Egyptian Arabic)
 
