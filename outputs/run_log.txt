@@ -1,4 +1,4 @@
-run at 2026-12-08T13:51:01, SQLite 3.46.1
+run at 2026-12-19T13:34:12, SQLite 3.46.1
 Database built: build/farm.db
 Row counts: {'actual_crop': 72, 'canal': 5, 'crop': 12, 'crop_plan': 73, 'input_application': 109, 'input_lot': 18, 'input_product': 7, 'irrigation_turn': 37, 'land_event': 8, 'ownership': 28, 'person': 20, 'plot': 27, 'plot_lineage': 19, 'season': 6, 'soil_sample': 25, 'tenancy': 54}
 [PASS] C1: every parent plot is fully used: sum of transferred area = parent area
@@ -8,7 +8,7 @@ Row counts: {'actual_crop': 72, 'canal': 5, 'crop': 12, 'crop_plan': 73, 'input_
 [PASS] C5: every plot created by an event has an owner from its registration date
 [PASS] C6: owners' shares add up to 100% on every date an ownership row starts
 [PASS] C7: no gap in ownership: a plot has an owner on its first day and on the day before it closes
-[PASS] C8: every crop plan has an actual crop or is flagged in the fallow list (expected: only C2 / Summer 2025)
+[PASS] C8: every actual crop is sown inside its own season (a sowing date outside the season means the wrong season_id)
 [PASS] C9: crop plans exist for every plot-season (no plot-season without a plan)
 [PASS] C10: inputs are applied after the lot was received
 [PASS] C11: a plot is only irrigated, sampled or treated while it exists
@@ -39,6 +39,7 @@ Row counts: {'actual_crop': 72, 'canal': 5, 'crop': 12, 'crop_plan': 73, 'input_
 [PASS] trigger on UPDATE: move an actual crop to a plot that does not exist then
 [PASS] trigger: crop plan for a plot that does not exist yet (AC in Winter 2025-26)
 [PASS] check: impossible date 30 February
+[PASS] check: impossible season date 31 April
 [PASS] check: plot area must be positive
 [PASS] check: a plot cannot be its own parent
 [PASS] check: soil pH outside 0-14
@@ -59,6 +60,7 @@ Row counts: {'actual_crop': 72, 'canal': 5, 'crop': 12, 'crop_plan': 73, 'input_
 [PASS] legal data on UPDATE: change the planned crop
 [PASS] legal data on UPDATE: correct a yield
 [PASS] check C12 reports rows after a plot date is changed
+[PASS] check C8 reports a crop sown outside its season
 [PASS] diamond self-test: P0 -> (X, Y) -> M. P0 must appear once with share 1.0
 
 ALL GOOD

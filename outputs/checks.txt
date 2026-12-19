@@ -12,7 +12,7 @@
 
 [PASS] C7: no gap in ownership: a plot has an owner on its first day and on the day before it closes
 
-[PASS] C8: every crop plan has an actual crop or is flagged in the fallow list (expected: only C2 / Summer 2025)
+[PASS] C8: every actual crop is sown inside its own season (a sowing date outside the season means the wrong season_id)
 
 [PASS] C9: crop plans exist for every plot-season (no plot-season without a plan)
 

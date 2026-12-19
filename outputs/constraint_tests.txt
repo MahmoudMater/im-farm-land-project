@@ -16,6 +16,8 @@
    rejected: plot does not exist in this season
 [PASS] check: impossible date 30 February
    rejected: CHECK constraint failed: registered_on GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND registered_on = COALESCE(date(julianday(registered_on)), '')
+[PASS] check: impossible season date 31 April
+   rejected: CHECK constraint failed: start_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND start_date = COALESCE(date(julianday(start_date)), '')
 [PASS] check: plot area must be positive
    rejected: CHECK constraint failed: area_m2 > 0
 [PASS] check: a plot cannot be its own parent
@@ -58,3 +60,5 @@
    accepted
 [PASS] check C12 reports rows after a plot date is changed
    9 rows reported
+[PASS] check C8 reports a crop sown outside its season
+   1 row reported

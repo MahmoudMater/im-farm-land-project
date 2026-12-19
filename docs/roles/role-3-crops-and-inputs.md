@@ -83,7 +83,7 @@ WHERE a.crop_id IS NULL OR a.crop_id <> cp.crop_id
 
 ## 7. الـ checks بتاعتك
 
-- **C8:** كل خطة ليها محصول فعلي، ما عدا حالة C2 المعروفة.
+- **C8:** كل محصول فعلي متزرع جوه موسمه (تاريخ الزراعة بين بداية ونهاية الموسم). الأرض البور مش غلط، بيطلعها Q6 وQ11.
 - **C9:** كل قطعة في موسم (من الـ view) ليها خطة.
 - **C12:** كل tenancy وplan وactual لقطعة موجودة فعلًا في الموسم ده (بيمسك الصفوف اللي تبقى غلط لو تاريخ قطعة اتغيّر بعدين، لأن الـ triggers مش بتراقب جدول `plot`).
 - **C10:** المدخلات بتتحط **بعد** وصول الـ lot (`applied_on >= received_on`).
@@ -116,7 +116,7 @@ WHERE a.crop_id IS NULL OR a.crop_id <> cp.crop_id
 - **Entities:** CROP PLAN وACTUAL CROP: instance بقى "محصول على جزء من قطعة في موسم" ويتميّز بـ plot+season+crop.
 - **Relationships:** R9 وR12 كلماتهم نفسها. الـ "one or more" بقى بيتستخدم فعلًا.
 - **Tables:** المفتاح في `crop_plan` و`actual_crop` يبقى `(plot_id, season_id, crop_id)`. عمود جديد `area_share_pct` مع check إن مجموعه ≤ 100.
-- **Queries:** Q5 (الإنتاجية بالمساحة المغطاة)، Q6 وQ11 وC8/C9 (المقارنة per crop).
+- **Queries:** Q5 (الإنتاجية بالمساحة المغطاة)، Q6 وQ11 وC9 (المقارنة per crop).
 - **Data:** كل صف قديم ياخد `area_share_pct = 100`.
 - الـ SQL الكامل في `docs/06-change-request-drill.md`.
 

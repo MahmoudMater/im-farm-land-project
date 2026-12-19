@@ -49,11 +49,11 @@ WHERE NOT EXISTS (SELECT 1 FROM ownership o
                   WHERE o.plot_id = p.plot_id AND o.start_date <= x.day
                     AND COALESCE(o.end_date, '9999-12-31') >= x.day);
 
--- @CHECK C8 every crop plan has an actual crop or is flagged in the fallow list (expected: only C2 / Summer 2025)
-SELECT p.plot_code, s.season_name
-FROM crop_plan cp JOIN plot p USING (plot_id) JOIN season s USING (season_id)
-WHERE NOT EXISTS (SELECT 1 FROM actual_crop a WHERE a.plot_id = cp.plot_id AND a.season_id = cp.season_id)
-  AND NOT (p.plot_code = 'C2' AND s.season_name = 'Summer 2025');
+-- @CHECK C8 every actual crop is sown inside its own season (a sowing date outside the season means the wrong season_id)
+-- Plans with no actual crop (fallow land) are not an error: Q6 and Q11 report them.
+SELECT p.plot_code, s.season_name, a.sown_on, s.start_date, s.end_date
+FROM actual_crop a JOIN plot p USING (plot_id) JOIN season s USING (season_id)
+WHERE a.sown_on < s.start_date OR a.sown_on > s.end_date;
 
 -- @CHECK C9 crop plans exist for every plot-season (no plot-season without a plan)
 SELECT v.plot_code, v.season_name FROM v_plot_season v

@@ -193,6 +193,8 @@ BAD = [  # (title, text that must appear in the error, statement)
      "INSERT INTO crop_plan VALUES (15, 5, 1)"),
     ("check: impossible date 30 February", "CHECK",
      "INSERT INTO plot VALUES (99, 'X99', 100, '2025-02-30', NULL)"),
+    ("check: impossible season date 31 April", "CHECK",
+     "INSERT INTO season VALUES (99, 'Bad season', 'SUMMER', '2027-04-31', '2027-10-31')"),
     ("check: plot area must be positive", "CHECK",
      "INSERT INTO plot VALUES (99, 'X99', 0, '2025-01-01', NULL)"),
     ("check: a plot cannot be its own parent", "CHECK",
@@ -276,6 +278,17 @@ con.execute("RELEASE t")
 if not hits:
     failures.append("check C12 self-test failed")
 text.append(f"[{'PASS' if hits else 'FAIL'}] check C12 reports rows after a plot date is changed\n   {hits} rows reported")
+
+# test the test: check C8 must report a crop sown outside its season
+c8 = [sql for n, _, sql in split_blocks((SQL / "03_checks.sql").read_text(encoding="utf-8"), "CHECK") if n == "C8"][0]
+con.execute("SAVEPOINT t")
+con.execute("UPDATE actual_crop SET sown_on = '2019-01-01', harvested_on = NULL WHERE plot_id = 2 AND season_id = 6")
+hits = len(con.execute(c8).fetchall())
+con.execute("ROLLBACK TO t")
+con.execute("RELEASE t")
+if hits != 1:
+    failures.append("check C8 self-test failed")
+text.append(f"[{'PASS' if hits == 1 else 'FAIL'}] check C8 reports a crop sown outside its season\n   {hits} row reported")
 
 # test the test: check C11 must report deliberately bad rows
 c11 = [sql for n, _, sql in split_blocks((SQL / "03_checks.sql").read_text(encoding="utf-8"), "CHECK") if n == "C11"][0]
