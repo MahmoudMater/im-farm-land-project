@@ -131,7 +131,7 @@ Two "must" sentences the database **cannot** enforce with keys alone (R1 and R6,
 | Co-owner shares do not exceed 100% | triggers `trg_ownership_share_limit` and `..._upd` |
 | Tenancy and crops are for plots that exist in that season | triggers `trg_*_plot_in_season` (insert and update); check C12 catches rows left behind if a plot's dates are changed later |
 | ISO week 53 only in years that have it | `CHECK` on `irrigation_turn` |
-| Dates are real dates in ISO format | `CHECK (col GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND col = COALESCE(date(julianday(col)), ''))` on all 14 date columns (problem 16) |
+| Dates are real dates in ISO format | `CHECK (col GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND col = COALESCE(date(julianday(col)), ''))` on all 12 date columns (problem 16) |
 | Areas add up in a split or merge | checks C1, C2 (cannot be a row constraint) |
 | Shares add up to exactly 100 | check C6 |
 

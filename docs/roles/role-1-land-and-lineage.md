@@ -30,7 +30,7 @@
 | `registered_on` | date | يوم ما القطعة اتسجّلت |
 | `closed_on` | date أو NULL | يوم ما اتقفلت. NULL = لسه موجودة. لازم أكبر من `registered_on` |
 
-كل التواريخ ISO (`YYYY-MM-DD`) وفيه `CHECK (col = date(col))` عشان نمنع تاريخ زي 30 فبراير.
+كل التواريخ ISO (`YYYY-MM-DD`) وفيه CHECK بيتأكد من الشكل (GLOB) ويعمل round trip بـ `julianday` عشان نمنع تاريخ زي 30 فبراير (problem 16).
 
 ### `land_event`
 حدث واحد قسّم أو دمج أرض: `event_id` PK, `event_date`, `event_reason`, `deed_ref` UNIQUE (رقم العقد، ممكن يبقى NULL).

@@ -115,7 +115,7 @@ Deliverable 3. Seventeen problems met while building, reviewing and testing this
 
 * **What went wrong:** after the date checks were made strict (format test plus a round trip through `julianday`), `season.start_date` and `season.end_date` were missed and kept the old `CHECK (col = date(col))`. On older SQLite versions that accepts 31 April. Section 6 of the solution document also still quoted the old check.
 * **Why:** the fix was applied column by column, and the season columns were written in a slightly different style, so a search for the old pattern did not find them.
-* **Fix:** the same strict check on both season columns, and a new constraint test that inserts a season starting on 31 April and must be rejected.
+* **Fix:** the same strict check on both season columns, and a new constraint test that inserts a season starting on 31 April and must be rejected. Honest limit: on the SQLite we run now (3.46) the old check also rejects 31 April, so the test passes with either check; it protects the older versions (3.37) where the problem was seen.
 * **Learned:** after a change that must apply "everywhere", search for every form of the old code, and add a test for each table it touches.
 * **Found by:** a final audit of the DDL before the discussion.
 
