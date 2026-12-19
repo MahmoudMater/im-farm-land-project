@@ -1,5 +1,7 @@
 # The Plot That Split — Idea 7
 
+**New here? Read [docs/Project_Overview.pdf](docs/Project_Overview.pdf) first:** a 13-page plain-language introduction to the whole project.
+
 Information Modelling team project: an E-R model, a 3NF relational design, a runnable SQLite database with sample data and the queries that prove it works, plus the system design bonus. All data is fictional.
 
 ## Run everything
