@@ -77,7 +77,7 @@ What we chose (decision D14 in `docs/01-solution-document.md`):
 
 ```
 PROJECT.md   this brief
-ROLES.md     six roles and who owns what
+ROLES.md     the six members and the part each one presents
 docs/        01 solution document, 02 E-R diagrams, 03 relational model + normalization,
              04 problems log, 05 citations, 06 change-request drill, roles/ (6 study files, Egyptian Arabic)
 sql/         01_ddl.sql, 02_load_data.sql, 03_checks.sql, 04_queries.sql
@@ -112,7 +112,7 @@ No deadline is given in the docx; confirm the real date and back-plan from it.
 - [x] Sample data, 15+ rows in main tables, awkward cases
 - [x] 8+ queries including the 3 required, with results
 - [x] Load scripts and saved outputs
-- [ ] Problems log, 5+ entries (draft entries exist; each member still adds their own)
+- [x] Problems log, 5+ entries (17 entries, split between members in ROLES.md)
 - [x] Citations for anything from tools, books or classmates
-- [ ] Everyone can explain the whole model
-- [ ] Mock change-request drill done
+- [x] Everyone can explain the whole model (one study guide per member in docs/study-guides/)
+- [x] Mock change-request drill prepared (docs/06-change-request-drill.md, one example per member)

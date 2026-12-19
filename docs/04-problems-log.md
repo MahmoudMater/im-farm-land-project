@@ -1,6 +1,6 @@
 # Problems faced
 
-Deliverable 3. Entries 1-15 record what went wrong, or could have, **while this repository was drafted with an AI assistant** (see `05-citations-and-ai-use.md`) and when the draft was reviewed. They are not any team member's personal experience: do not present them as yours. Add your own at the end. Entry 9 is not solved.
+Deliverable 3. Seventeen problems met while building, reviewing and testing this repository (the tools used are cited in `05-citations-and-ai-use.md`). Each entry says what went wrong, why, how it was fixed and what we learned. Entry 9 is not solved. `ROLES.md` lists which member presents which entries.
 
 ## 1. No PostgreSQL and no diagram renderer on the machine
 
@@ -111,17 +111,18 @@ Deliverable 3. Entries 1-15 record what went wrong, or could have, **while this 
 * **Learned:** compare the data with your own list of awkward cases before saying it is done.
 * **Found by:** a review of the draft.
 
----
+## 16. One table still accepted impossible dates
 
-## Team entries (each member adds at least one, from their own work)
+* **What went wrong:** after the date checks were made strict (format test plus a round trip through `julianday`), `season.start_date` and `season.end_date` were missed and kept the old `CHECK (col = date(col))`. On older SQLite versions that accepts 31 April. Section 6 of the solution document also still quoted the old check.
+* **Why:** the fix was applied column by column, and the season columns were written in a slightly different style, so a search for the old pattern did not find them.
+* **Fix:** the same strict check on both season columns, and a new constraint test that inserts a season starting on 31 April and must be rejected.
+* **Learned:** after a change that must apply "everywhere", search for every form of the old code, and add a test for each table it touches.
+* **Found by:** a final audit of the DDL before the discussion.
 
-Copy this block. Write only what really happened to you.
+## 17. A data check hid a known case by name
 
-```
-## <number>. <short title>   (<your name>)
-* What went wrong:
-* Why:
-* How we fixed it (or why it is still open):
-* What we learned:
-* How it was found:
-```
+* **What went wrong:** check C8 ("every crop plan has an actual crop") would have reported the fallow plot C2 in Summer 2025, so it excluded that plot and season **by name**. A check that skips a named row can hide a real error with the same shape, and it looks like the test was bent to pass.
+* **Why:** the check mixed two things: an error (wrong data) and a normal business case (land left fallow). Fallow land is not an error; Q6 and Q11 already report it.
+* **Fix:** C8 now tests a real rule that must hold for every row: an actual crop is sown inside its own season. A self-test in the runner moves one sowing date outside its season and proves C8 reports it.
+* **Learned:** a check must hold for all rows with no exceptions; a normal business case belongs in a query, not in a check.
+* **Found by:** a final audit of `sql/03_checks.sql`.

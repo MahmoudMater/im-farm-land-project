@@ -8,7 +8,7 @@ Information Modelling team project: an E-R model, a 3NF relational design, a run
 python3 scripts/run_all.py      # Python 3 only, nothing to install
 ```
 
-It rebuilds `build/farm.db` from scratch, runs the 12 data-quality checks and the 14 queries, compares results with the expected answers stored in the script, tries 20 bad inserts and updates that must be rejected (and some legal ones that must be accepted), and writes everything to `outputs/`. Expected final line: `ALL GOOD`.
+It rebuilds `build/farm.db` from scratch, runs the 12 data-quality checks and the 14 queries (19 result sets), compares results with the expected answers stored in the script, runs 31 constraint tests (bad inserts and updates that must be rejected, legal ones that must be accepted) and self-tests that prove checks C8, C11, C12 and Query 1 catch bad data, and writes everything to `outputs/`. Expected final line: `ALL GOOD`.
 
 If you run the SQL by hand in a GUI tool, set `PRAGMA foreign_keys = ON` on the connection first. SQLite has foreign keys off by default, per connection, so without it a row can point at a plot that does not exist and the key tests pass for the wrong reason.
 
@@ -30,20 +30,9 @@ Also here: [PROJECT.md](PROJECT.md) (the brief and our checklist), [ROLES.md](RO
 
 Conceptual version: [docs/images/er-conceptual.png](docs/images/er-conceptual.png). Resolved version: [docs/images/er-resolved.png](docs/images/er-resolved.png). Lineage of the sample plots: [docs/images/lineage.png](docs/images/lineage.png). Source code of all four (Mermaid) and the explanation: [docs/02-er-diagrams.md](docs/02-er-diagrams.md).
 
-## One change from the original DDL
+## Team and study guides
 
-The date guard on every date column used to be `CHECK (col = date(col))`. On SQLite 3.37.2 `date('2026-02-30')` returns the string unchanged, so 30 February, 31 April and 29 February in a common year were accepted, while month 13 was rejected. The runner reported exactly this as its only failure.
-
-It is now a format test plus a round trip through `julianday`, on 12 date columns. With it the runner prints `ALL GOOD`, all 29 constraint tests pass, the sample data loads unchanged, and all 19 query results are identical to before. `outputs/` was regenerated from the patched DDL, so the saved evidence matches the code in this repository.
-
-## Study files, one per role (Egyptian Arabic)
-
-1. [Land & Lineage](docs/roles/role-1-land-and-lineage.md)
-2. [People & Tenancy](docs/roles/role-2-people-and-tenancy.md)
-3. [Crops & Inputs](docs/roles/role-3-crops-and-inputs.md)
-4. [Water & Soil](docs/roles/role-4-water-and-soil.md)
-5. [Queries & Data](docs/roles/role-5-queries-and-data.md)
-6. [Docs & Integration](docs/roles/role-6-docs-and-integration.md)
+Who presents which part: [ROLES.md](ROLES.md). Each member has a study guide (PDF) with their part in depth, the whole model in short and likely discussion questions: [docs/study-guides/](docs/study-guides/). Older notes per role, in Egyptian Arabic: [docs/roles/](docs/roles/).
 
 ## Note
 
